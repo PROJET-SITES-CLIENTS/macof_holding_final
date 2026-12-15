@@ -194,7 +194,7 @@ export default function Dashboard() {
 
   const quickLinks = [
     { label: 'Produit', to: '/admin/menu/produits', icon: UtensilsCrossed },
-    { label: 'Réalisation', to: '/admin/galerie', icon: ImageIcon },
+    { label: 'Réalisation', to: '/admin/realisations', icon: ImageIcon },
     { label: 'Catalogue', to: '/admin/catalogues', icon: FileText },
     { label: 'Contenus', to: '/admin/pages', icon: FileEdit },
     { label: 'Paramètres', to: '/admin/settings', icon: Settings },

@@ -70,7 +70,7 @@ export default function Fishing() {
     e.preventDefault();
     setFormStatus('loading');
     try {
-      const response = await api.post('/demandes', { ...formData, filiale: 'MACOF Fishing', type_demande: 'devis' });
+      const response = await api.post('/demandes', { ...formData, filiale: 'fishing', type_demande: 'devis' });
       if (response.data.success) {
         setReference(response.data.data?.reference || '');
         setWhatsappUrl(response.data.data?.whatsapp_url || '');

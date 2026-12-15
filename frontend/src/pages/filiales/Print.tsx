@@ -100,7 +100,7 @@ export default function Print() {
         telephone: formData.telephone,
         objet,
         message: formData.message,
-        filiale: 'MACOF Print & Com',
+        filiale: 'print',
         type_demande: 'devis',
       });
       if (response.data.success) {

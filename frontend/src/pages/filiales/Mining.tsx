@@ -96,7 +96,7 @@ export default function Mining() {
         telephone: '',
         objet,
         message: formData.message,
-        filiale: 'MACOF Mining',
+        filiale: 'mining',
         type_demande: 'devis',
       });
       if (response.data.success) {

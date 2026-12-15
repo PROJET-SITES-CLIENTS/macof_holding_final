@@ -97,7 +97,7 @@ export default function Transit() {
         telephone: '',
         objet,
         message: formData.message,
-        filiale: 'MACOF Transit',
+        filiale: 'transit',
         type_demande: 'devis',
       });
       if (response.data.success) {

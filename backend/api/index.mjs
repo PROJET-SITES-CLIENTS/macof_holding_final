@@ -100908,7 +100908,7 @@ adminAdministrateurs.put("/:id/password", async (c) => {
   return success3(c, null, "Mot de passe reinitialise");
 });
 var adminUpload = new Hono2();
-adminUpload.use("*", requireRole("admin"));
+adminUpload.use("*", requireRole("admin", "gestionnaire"));
 adminUpload.post("/", async (c) => {
   const body = await c.req.parseBody();
   const file2 = body["file"];

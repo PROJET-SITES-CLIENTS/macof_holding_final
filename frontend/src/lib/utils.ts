@@ -10,7 +10,9 @@ export function cn(...inputs: ClassValue[]) {
 export const getImageUrl = (src: string | undefined | null) => {
     if (!src) return DEFAULT_FALLBACK_IMAGE;
     if (src.startsWith('http') || src.startsWith('data:') || src.startsWith('blob:')) return src;
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3002';
+    // Fallback de secours si VITE_API_URL manque au build (sinon les images
+    // d'API pointeraient vers localhost et seraient cassées en production)
+    const baseUrl = import.meta.env.VITE_API_URL || 'https://macof-holding-backend.vercel.app/api/v1';
     const cleanBaseUrl = baseUrl.replace(/\/$/, '');
     const apiOrigin = cleanBaseUrl.replace(/\/api\/v1\/?$/, '');
     const cleanPath = src.startsWith('/') ? src : `/${src}`;

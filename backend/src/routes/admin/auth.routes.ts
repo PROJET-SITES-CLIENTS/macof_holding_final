@@ -778,7 +778,9 @@ adminAdministrateurs.put("/:id/password", async (c) => {
 
 // ─── 10. Upload Router ───────────────────────────────────────────────────────
 export const adminUpload = new Hono();
-adminUpload.use("*", requireRole("admin"));
+// Upload = partie intégrante de l'édition de contenu (galerie, pages, menu),
+// accessible aux gestionnaires comme aux admins — validations MIME + taille inchangées.
+adminUpload.use("*", requireRole("admin", "gestionnaire"));
 
 adminUpload.post("/", async (c) => {
   const body = await c.req.parseBody();

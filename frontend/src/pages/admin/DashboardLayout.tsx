@@ -40,13 +40,17 @@ interface NavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   path: string;
+  /** Rôles autorisés — par défaut tous (admin + gestionnaire) */
+  roles?: ('admin' | 'gestionnaire')[];
 }
 
+// Les entrées marquées roles:['admin'] sont masquées aux gestionnaires
+// (leurs endpoints backend exigent requireRole('admin'))
 const navItems: NavItem[] = [
   { label: 'Tableau de bord', icon: LayoutDashboard, path: '/admin/dashboard' },
   { label: 'Demandes', icon: Mail, path: '/admin/demandes' },
   { label: 'Commandes', icon: ShoppingBag, path: '/admin/commandes' },
-  { label: 'Notifications', icon: Megaphone, path: '/admin/notifications' },
+  { label: 'Notifications', icon: Megaphone, path: '/admin/notifications', roles: ['admin'] },
   { label: 'Produits SEBA', icon: UtensilsCrossed, path: '/admin/menu/produits' },
   { label: 'Filiales', icon: Building2, path: '/admin/filiales' },
   { label: 'Galerie', icon: Image, path: '/admin/galerie' },
@@ -56,8 +60,8 @@ const navItems: NavItem[] = [
   { label: 'Partenaires', icon: Users, path: '/admin/partenaires' },
   { label: 'Témoignages', icon: MessageSquareQuote, path: '/admin/temoignages' },
   { label: 'Contenus', icon: FileEdit, path: '/admin/pages' },
-  { label: 'Administrateurs', icon: ShieldCheck, path: '/admin/administrateurs' },
-  { label: 'Paramètres', icon: Settings, path: '/admin/settings' },
+  { label: 'Administrateurs', icon: ShieldCheck, path: '/admin/administrateurs', roles: ['admin'] },
+  { label: 'Paramètres', icon: Settings, path: '/admin/settings', roles: ['admin'] },
 ];
 
 const pageTitles: Record<string, string> = {
@@ -220,9 +224,12 @@ export default function DashboardLayout() {
           </button>
         </div>
 
-        {/* Navigation */}
+        {/* Navigation — filtrée selon le rôle (les entrées admin-only sont
+            masquées aux gestionnaires pour éviter les « Accès refusé ») */}
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-track]:bg-transparent">
-          {navItems.map((item) => {
+          {navItems
+            .filter((item) => !item.roles || item.roles.includes((adminUser.role || 'admin') as 'admin' | 'gestionnaire'))
+            .map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
             const badgeCount = badgeMap[item.path] || 0;

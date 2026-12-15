@@ -97,7 +97,7 @@ export default function Immobilier() {
         telephone: formData.telephone,
         objet,
         message: formData.message,
-        filiale: 'MACOF Immobilier',
+        filiale: 'immobilier',
         type_demande: 'devis',
       });
       if (response.data.success) {
