@@ -110,8 +110,25 @@ function PageLoader() {
 gsap.registerPlugin(ScrollTrigger);
 
 ScrollTrigger.defaults({
-  toggleActions: "play none none reverse",
+  toggleActions: "play none none none",
 });
+
+// ─── Lenis partagé (scroll smooth) ─────────────────────────────────────────
+// L'instance est stockée au niveau module pour permettre aux pages publiques
+// de déclencher un scroll fluide vers une ancre (ex. formulaire de devis).
+
+let lenisInstance: Lenis | null = null;
+
+export function lenisScrollTo(target: string) {
+  if (lenisInstance) {
+    lenisInstance.scrollTo(target, { offset: -96 });
+  } else {
+    // Fallback si Lenis est inactif (prefers-reduced-motion, admin, etc.)
+    document
+      .querySelector(target)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
 
 // ─── Guard Authentification Admin ──────────────────────────────────────────
 
@@ -153,9 +170,7 @@ function AnimatedRoutes() {
         // Ancre (#section) : on amène l'utilisateur à la cible au lieu du haut de page
         if (location.hash) {
           window.setTimeout(() => {
-            document
-              .querySelector(location.hash)
-              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            lenisScrollTo(location.hash);
             ScrollTrigger.refresh();
           }, 60);
         } else {
@@ -318,6 +333,11 @@ function PublicLayout() {
   // Smooth scroll (Lenis) réservé au site public : jamais sur l'admin,
   // où il entre en conflit avec les zones de défilement du tableau de bord.
   useEffect(() => {
+    // Respect des préférences d'accessibilité : pas de smooth scroll forcé
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -327,6 +347,7 @@ function PublicLayout() {
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
+    lenisInstance = lenis;
 
     const onScroll = () => ScrollTrigger.update();
     lenis.on("scroll", onScroll);
@@ -339,6 +360,7 @@ function PublicLayout() {
       gsap.ticker.remove(tick);
       lenis.off("scroll", onScroll);
       lenis.destroy();
+      lenisInstance = null;
     };
   }, []);
 

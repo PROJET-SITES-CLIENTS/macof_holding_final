@@ -16,10 +16,10 @@ export default function NotFound() {
       {/* Halo doré d'ambiance */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(205,164,52,0.12),transparent_65%)]" />
 
-      <p className="font-[Cormorant_Garamond] text-[7rem] font-bold leading-none text-transparent sm:text-[9rem] bg-gradient-to-b from-[#e0b83d] to-[#cda434]/30 bg-clip-text">
+      <p className="font-serif text-[7rem] font-bold leading-none text-transparent sm:text-[9rem] bg-gradient-to-b from-[#e0b83d] to-[#cda434]/30 bg-clip-text">
         404
       </p>
-      <h1 className="mt-4 font-[Cormorant_Garamond] text-3xl font-semibold text-slate-100 sm:text-4xl">
+      <h1 className="mt-4 font-serif text-3xl font-semibold text-slate-100 sm:text-4xl">
         Cette page n'existe pas
       </h1>
       <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
@@ -44,7 +44,7 @@ export default function NotFound() {
         </Link>
         <button
           onClick={handleGoBack}
-          className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition-colors hover:text-slate-300"
+          className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-400 transition-colors hover:text-slate-300"
         >
           <ArrowLeft className="h-4 w-4" />
           Page précédente

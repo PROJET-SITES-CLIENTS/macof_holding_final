@@ -90,11 +90,11 @@ export default function Promo() {
 
       {!loading && campaign && (
         <div className="relative w-full">
-          <p className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#cda434]/80">
+          <p className="eyebrow flex items-center justify-center gap-2 text-[#cda434]/80">
             <Sparkles className="h-3.5 w-3.5" />
             Annonce MACOF Holding
           </p>
-          <h1 className="mt-3 font-[Cormorant_Garamond] text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">
+          <h1 className="mt-3 font-serif text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">
             {campaign.titre}
           </h1>
           <p className="mx-auto mt-4 max-w-xl whitespace-pre-line text-base leading-relaxed text-slate-300">
@@ -155,7 +155,7 @@ export default function Promo() {
           </div>
 
           {campaign.sent_at && (
-            <p className="mt-8 text-xs text-slate-600">
+            <p className="mt-8 text-xs text-slate-400">
               Annonce publiée le{' '}
               {new Date(campaign.sent_at).toLocaleDateString('fr-FR', {
                 day: 'numeric',

@@ -85,8 +85,8 @@ export default function Catalogues() {
   };
 
   return (
-    <div className="bg-background pt-32 pb-24 min-h-screen">
-      <div ref={containerRef} className="max-w-5xl mx-auto px-6 lg:px-12">
+    <div className="bg-night pt-28 md:pt-32 pb-24 min-h-screen">
+      <div ref={containerRef} className="container-x max-w-5xl">
         <div className="mb-20 text-center md:text-left">
           <h1 className="text-5xl md:text-7xl font-serif text-white font-light mb-6">
             Plaquette & <br/><span className="italic text-gradient-corporate">Catalogues</span>
@@ -149,7 +149,7 @@ export default function Catalogues() {
                 </div>
               </div>
               <div className="md:ml-4 self-end md:self-auto">
-                <button className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white group-hover:border-primary group-hover:text-primary transition-colors">
+                <button className="h-11 w-11 rounded-full border border-white/20 flex items-center justify-center text-white group-hover:border-primary group-hover:text-primary transition-colors">
                   <Download className="w-4 h-4" />
                 </button>
               </div>
@@ -160,8 +160,8 @@ export default function Catalogues() {
 
       {/* Modal Téléchargement */}
       {selectedDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="bg-card w-full max-w-lg border border-white/10 p-8 relative shadow-2xl">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+          <div className="modal-enter bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto scroll-thin border border-white/10 p-8 relative shadow-modal">
             <button
               className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
               onClick={() => setSelectedDoc(null)}
@@ -200,19 +200,19 @@ export default function Catalogues() {
                 <div className="space-y-4 mb-8">
                   <div className="space-y-2">
                     <label className="text-xs uppercase tracking-widest text-white/50">Nom / Société *</label>
-                    <Input required placeholder="Votre nom" value={leadForm.nom} onChange={(e) => setLeadForm({ ...leadForm, nom: e.target.value })} className="bg-background border-white/10 text-white placeholder:text-white/30" />
+                    <Input required placeholder="Votre nom" value={leadForm.nom} onChange={(e) => setLeadForm({ ...leadForm, nom: e.target.value })} className="bg-background border-white/10 text-white placeholder:text-white/60" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs uppercase tracking-widest text-white/50">Email Professionnel *</label>
-                    <Input required type="email" placeholder="email@domaine.com" value={leadForm.email} onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })} className="bg-background border-white/10 text-white placeholder:text-white/30" />
+                    <Input required type="email" placeholder="email@domaine.com" value={leadForm.email} onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })} className="bg-background border-white/10 text-white placeholder:text-white/60" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs uppercase tracking-widest text-white/50">Téléphone (Optionnel)</label>
-                    <Input placeholder="+224 ..." value={leadForm.telephone} onChange={(e) => setLeadForm({ ...leadForm, telephone: e.target.value })} className="bg-background border-white/10 text-white placeholder:text-white/30" />
+                    <Input placeholder="+224 ..." value={leadForm.telephone} onChange={(e) => setLeadForm({ ...leadForm, telephone: e.target.value })} className="bg-background border-white/10 text-white placeholder:text-white/60" />
                   </div>
                 </div>
 
-                <p className="text-[10px] text-white/40 leading-relaxed mb-6 font-light">
+                <p className="text-[10px] text-white/55 leading-relaxed mb-6 font-light">
                   En téléchargeant ce document, vous acceptez d'être recontacté par nos équipes commerciales. Vos données restent strictement confidentielles.
                 </p>
 

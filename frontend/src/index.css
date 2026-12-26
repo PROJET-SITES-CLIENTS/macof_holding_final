@@ -4,83 +4,157 @@
 
 @layer base {
   :root {
-    /* Thème Corporate Bold - Color Blocking */
-    /* Background par défaut : Deep Navy Blue (partie des 50% de bleu) */
+    /* Thème MACOF — nuit + or (charte unifiée) */
+    /* Background par défaut : Deep Navy Blue */
     --background: 215 50% 10%; /* #0c182b */
-    --foreground: 0 0% 100%; /* Blanc pour le texte sur fond sombre */
+    --foreground: 0 0% 100%;
 
-    /* Card background : Corporate Blue */
     --card: 215 60% 20%; /* #142f56 */
     --card-foreground: 0 0% 100%;
 
     --popover: 215 50% 10%;
     --popover-foreground: 0 0% 100%;
 
-    /* BLEU CORPORATE MACOF (Luxueux) */
-    --primary: 215 90% 40%; /* Un bleu vif */
+    /* BLEU CORPORATE MACOF (institutionnel) */
+    --primary: 215 90% 40%;
     --primary-foreground: 0 0% 100%;
 
-    /* ROUGE CORPORATE MACOF (30% du design) */
-    --secondary: 350 80% 40%; /* Rouge profond #b8142b */
+    /* ROUGE CORPORATE MACOF (badges / urgence) */
+    --secondary: 350 80% 40%; /* #b8142b */
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 215 30% 20%; 
-    --muted-foreground: 215 20% 75%; /* Gris-bleu clair */
+    --muted: 215 30% 20%;
+    --muted-foreground: 215 20% 75%;
 
-    --accent: 350 80% 45%;
-    --accent-foreground: 0 0% 100%;
+    /* OR premium (accent CTA/focus) */
+    --accent: 43 60% 50%; /* #cda434 */
+    --accent-foreground: 45 60% 8%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 20% 90%; /* #E2E8F0 */
+    --border: 210 20% 90%;
     --input: 210 20% 90%;
-    --ring: 215 90% 40%;
+    --ring: 43 60% 50%; /* focus ring = or */
 
-    --radius: 0rem; /* Pas d'arrondis pour un style architectural pointu */
+    --radius: 0rem;
   }
-}
 
-@layer base {
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-white;
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
   }
+
+  /* Sélection de texte = or (cohérent avec la charte) */
+  ::selection {
+    background: rgba(205, 164, 52, 0.3);
+    color: #ffffff;
+  }
+
+  /* Focus clavier = or, globalement.
+     Les éléments qui définissent leur propre focus-visible:outline-none
+     continuent d'afficher leur ring personnalisé à la place. */
+  :focus-visible {
+    outline: 2px solid #cda434;
+    outline-offset: 2px;
+  }
 }
 
-/* Animations globales et Custom Scrollbar */
+/* Scrollbar globale (survol or) */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: hsl(var(--background));
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary));
+  background: #cda434;
 }
 
-.page-enter {
-  opacity: 0;
-}
-.page-enter-active {
-  opacity: 1;
-  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+/* ─── Utilitaires charte ─────────────────────────────────────────────── */
+@layer utilities {
+  /* Surtitre de section (remplace 9 valeurs de tracking) */
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.3em] font-semibold;
+  }
+
+  /* Rythme vertical standard des sections (remplace py-16/20/24/32 mélangés) */
+  .section-pad {
+    @apply py-20 md:py-28;
+  }
+
+  /* Conteneur horizontal unique (remplace 100rem/90rem/screen-2xl/5xl/6xl) */
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-6 lg:px-12;
+  }
+
+  /* Traitement d'image standard : désaturé → couleur + zoom au survol */
+  .img-tone {
+    @apply grayscale-[25%] transition-all duration-700 group-hover:grayscale-0 group-hover:scale-105;
+  }
+
+  /* Scrollbar fine — remplace les 13 copies inline */
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.1) transparent;
+  }
+  .scroll-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.1);
+    border-radius: 9999px;
+  }
+  .scroll-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Fondu latéral d'image de fond (hero Contact) */
+  .mask-image-gradient-l {
+    -webkit-mask-image: linear-gradient(to left, transparent 0%, black 45%);
+    mask-image: linear-gradient(to left, transparent 0%, black 45%);
+  }
+
+  /* Dégradé de titre or (remplace l'ancien dégradé bleu illisible) */
+  .text-gradient-corporate {
+    background: linear-gradient(to right, #e0b83d, #cda434, #e0b83d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
-/* Utilitaires pour le texte et les dégradés */
-.text-gradient-corporate {
-  background: linear-gradient(to right, #1E3A8A, #3B82F6, #1E3A8A);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* ─── Animations modales (portail, sans dépendance externe) ──────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.modal-enter {
+  animation: fade-in 0.2s ease-out;
+}
+.modal-enter > * {
+  animation: modal-in 0.2s ease-out;
 }
 
-.text-gradient-red {
-  background: linear-gradient(to right, #991B1B, #EF4444, #991B1B);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* ─── Accessibilité : mouvement réduit ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
