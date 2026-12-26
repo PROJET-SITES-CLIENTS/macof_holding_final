@@ -10,3 +10,4 @@ dist/
 # Système
 .DS_Store
 Thumbs.db
+.mimosa/
