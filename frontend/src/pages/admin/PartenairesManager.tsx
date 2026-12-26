@@ -5,15 +5,18 @@ import {
   CheckCircle,
   Upload,
   Users,
-  X,
   Link as LinkIcon,
   RefreshCw,
-  Info,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { getImageUrl } from '../../lib/utils';
 import { AdminPage } from '../../components/ui/AdminPage';
-import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Callout } from '../../components/ui/Callout';
+import { SectionCard } from '../../components/ui/SectionCard';
+import { inputClass, btnGhost, Field } from '../../components/ui/AdminInput';
 import { toast } from 'sonner';
 
 interface Partenaire {
@@ -196,7 +199,7 @@ export default function PartenairesManager() {
           </div>
           <div className="flex items-center gap-3">
             {saved && (
-              <div className="flex items-center gap-2 text-emerald-400 text-sm font-medium bg-emerald-400/10 px-4 py-2 rounded-xl border border-emerald-400/20">
+              <div className="flex items-center gap-2 text-emerald-400 text-xs font-medium bg-emerald-400/10 px-3 py-2 rounded-xl border border-emerald-500/20">
                 <CheckCircle className="h-4 w-4" />
                 Sauvegardé
               </div>
@@ -213,25 +216,20 @@ export default function PartenairesManager() {
         </div>
 
         {/* Bandeau d'information */}
-        <div className="bg-sky-500/[0.06] border border-sky-500/20 rounded-2xl p-5 text-sm text-sky-300/90 flex gap-4">
-          <Info className="h-5 w-5 shrink-0 mt-0.5 text-sky-400" />
-          <p>
-            Les logos ajoutés ici apparaissent automatiquement dans la section{' '}
-            <strong className="text-sky-200">« Nos Partenaires »</strong> de la page d'accueil du
-            site public, sous forme de bande défilante animée.
-          </p>
-        </div>
+        <Callout tone="info" title="Information">
+          Les logos ajoutés ici apparaissent automatiquement dans la section{' '}
+          <strong>« Nos Partenaires »</strong> de la page d'accueil du site public, sous forme de
+          bande défilante animée.
+        </Callout>
 
         {/* Grille des partenaires */}
         {partenaires.length === 0 ? (
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl p-16 text-center">
-            <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-white/[0.04] mb-5">
-              <Users className="h-7 w-7 text-slate-500" />
-            </div>
-            <p className="text-slate-300 font-medium mb-1">Aucun partenaire ajouté</p>
-            <p className="text-slate-500 text-sm">
-              Cliquez sur « Ajouter un partenaire » pour commencer.
-            </p>
+          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur px-6 py-16">
+            <EmptyState
+              icon={Users}
+              title="Aucun partenaire ajouté"
+              hint="Cliquez sur « Ajouter un partenaire » pour commencer."
+            />
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
@@ -269,139 +267,127 @@ export default function PartenairesManager() {
 
         {/* Aperçu en direct */}
         {partenaires.length > 0 && (
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl p-6">
-            <h4 className="text-[11px] uppercase tracking-wider text-slate-500 mb-5">
-              Aperçu — Bande défilante (site public)
-            </h4>
-            <div className="overflow-hidden relative bg-white/[0.03] rounded-xl py-5 border border-white/[0.04]">
-              <div className="flex gap-12 items-center px-8">
-                {[...partenaires, ...partenaires].map((p, i) => (
-                  <div key={`prev-${p.nom}-${i}`} className="shrink-0 flex items-center gap-3 opacity-70">
-                    <img
-                      src={getImageUrl(p.logo_url)}
-                      alt={p.nom}
-                      className="h-8 object-contain grayscale"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                      }}
-                    />
-                    <span className="text-slate-400 text-sm whitespace-nowrap">{p.nom}</span>
-                  </div>
-                ))}
+          <SectionCard title="Aperçu — Bande défilante (site public)">
+            <div className="p-6">
+              <div className="overflow-hidden relative bg-white/[0.03] rounded-xl py-5 border border-white/[0.04]">
+                <div className="flex gap-12 items-center px-8">
+                  {[...partenaires, ...partenaires].map((p, i) => (
+                    <div key={`prev-${p.nom}-${i}`} className="shrink-0 flex items-center gap-3 opacity-70">
+                      <img
+                        src={getImageUrl(p.logo_url)}
+                        alt={p.nom}
+                        className="h-8 object-contain grayscale"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                      <span className="text-slate-400 text-sm whitespace-nowrap">{p.nom}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          </SectionCard>
         )}
 
         {/* Modale d'ajout */}
-        {modalOpen && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-[#0e1626] border border-white/[0.08] rounded-2xl w-full max-w-md shadow-2xl">
-              <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
-                <h3 className="text-lg font-semibold text-slate-100">Ajouter un partenaire</h3>
+        <Modal
+          open={modalOpen}
+          onClose={closeModal}
+          title="Ajouter un partenaire"
+          icon={Users}
+          size="md"
+          footer={
+            <>
+              <button type="button" onClick={closeModal} className={btnGhost}>
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleAdd}
+                disabled={!formNom.trim() || (!formFile && !formLogoUrl.trim()) || uploading}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
+              >
+                {uploading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                {uploading ? 'Ajout en cours…' : 'Ajouter'}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-6">
+            <Field label="Nom du partenaire" required>
+              <input
+                type="text"
+                value={formNom}
+                onChange={(e) => setFormNom(e.target.value)}
+                placeholder="Ex : Rio Tinto"
+                className={inputClass}
+              />
+            </Field>
+
+            <div>
+              <div className="flex gap-3 mb-4">
                 <button
-                  onClick={closeModal}
-                  className="text-slate-400 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/5"
+                  type="button"
+                  onClick={() => setUseUrlInput(false)}
+                  className={`flex-1 py-2.5 text-sm rounded-xl border transition-all ${
+                    !useUrlInput
+                      ? 'border-[#cda434]/50 bg-[#cda434]/10 text-[#e0b83d] font-medium'
+                      : 'border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-300'
+                  }`}
                 >
-                  <X className="h-5 w-5" />
+                  <Upload className="h-4 w-4 inline mr-1.5" />
+                  Uploader le logo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUseUrlInput(true)}
+                  className={`flex-1 py-2.5 text-sm rounded-xl border transition-all ${
+                    useUrlInput
+                      ? 'border-[#cda434]/50 bg-[#cda434]/10 text-[#e0b83d] font-medium'
+                      : 'border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-300'
+                  }`}
+                >
+                  <LinkIcon className="h-4 w-4 inline mr-1.5" />
+                  URL externe
                 </button>
               </div>
 
-              <div className="px-6 py-6 space-y-6">
+              {useUrlInput ? (
+                <input
+                  type="url"
+                  value={formLogoUrl}
+                  onChange={(e) => setFormLogoUrl(e.target.value)}
+                  placeholder="https://exemple.com/logo.png"
+                  className={inputClass}
+                />
+              ) : (
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                    Nom du partenaire *
-                  </label>
                   <input
-                    type="text"
-                    value={formNom}
-                    onChange={(e) => setFormNom(e.target.value)}
-                    placeholder="Ex : Rio Tinto"
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] transition-colors cursor-pointer"
                   />
-                </div>
-
-                <div>
-                  <div className="flex gap-3 mb-4">
-                    <button
-                      type="button"
-                      onClick={() => setUseUrlInput(false)}
-                      className={`flex-1 py-2.5 text-sm rounded-xl border transition-all ${
-                        !useUrlInput
-                          ? 'border-[#cda434]/50 bg-[#cda434]/10 text-[#e0b83d] font-medium'
-                          : 'border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-300'
-                      }`}
-                    >
-                      <Upload className="h-4 w-4 inline mr-1.5" />
-                      Uploader le logo
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setUseUrlInput(true)}
-                      className={`flex-1 py-2.5 text-sm rounded-xl border transition-all ${
-                        useUrlInput
-                          ? 'border-[#cda434]/50 bg-[#cda434]/10 text-[#e0b83d] font-medium'
-                          : 'border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-300'
-                      }`}
-                    >
-                      <LinkIcon className="h-4 w-4 inline mr-1.5" />
-                      URL externe
-                    </button>
-                  </div>
-
-                  {useUrlInput ? (
-                    <input
-                      type="url"
-                      value={formLogoUrl}
-                      onChange={(e) => setFormLogoUrl(e.target.value)}
-                      placeholder="https://exemple.com/logo.png"
-                      className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
-                    />
-                  ) : (
-                    <div>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] file:cursor-pointer transition-all"
-                      />
-                      {previewUrl && (
-                        <div className="mt-4 flex items-center justify-center h-24 bg-white/[0.03] rounded-xl border border-white/[0.06]">
-                          <img src={previewUrl} alt="Aperçu" className="max-h-full max-w-full object-contain" />
-                        </div>
-                      )}
+                  {previewUrl && (
+                    <div className="mt-4 flex items-center justify-center h-24 bg-white/[0.03] rounded-xl border border-white/[0.06]">
+                      <img src={previewUrl} alt="Aperçu" className="max-h-full max-w-full object-contain" />
                     </div>
                   )}
                 </div>
-              </div>
-
-              <div className="flex justify-end gap-3 px-6 py-5 border-t border-white/[0.06]">
-                <button
-                  onClick={closeModal}
-                  className="px-5 py-2.5 text-sm text-slate-400 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-colors"
-                >
-                  Annuler
-                </button>
-                <button
-                  onClick={handleAdd}
-                  disabled={!formNom.trim() || (!formFile && !formLogoUrl.trim()) || uploading}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
-                >
-                  {uploading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-                  {uploading ? 'Ajout en cours…' : 'Ajouter'}
-                </button>
-              </div>
+              )}
             </div>
           </div>
-        )}
+        </Modal>
 
         {/* Confirmation de suppression */}
-        <ConfirmModal
+        <ConfirmDialog
           isOpen={itemToDelete !== null}
           title="Supprimer le partenaire"
           message="Êtes-vous sûr de vouloir supprimer ce partenaire ? Son logo sera retiré de la bande des partenaires sur la page d'accueil."
           confirmText="Supprimer"
+          isDangerous
           onConfirm={confirmDelete}
           onCancel={() => setItemToDelete(null)}
         />

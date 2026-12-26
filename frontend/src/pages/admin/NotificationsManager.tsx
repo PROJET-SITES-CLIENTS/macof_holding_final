@@ -12,9 +12,14 @@ import {
   X,
   History,
   CheckCircle2,
-  AlertTriangle,
 } from 'lucide-react';
 import { AdminPage, SaveButton } from '@/components/ui/AdminPage';
+import { Callout } from '@/components/ui/Callout';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { StatCard } from '@/components/ui/StatCard';
+import { Pill } from '@/components/ui/Pill';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { inputClass, labelClass, Field } from '@/components/ui/AdminInput';
 import { api } from '@/lib/api';
 
 interface Campaign {
@@ -198,7 +203,7 @@ export default function NotificationsManager() {
               statsQuery.refetch();
               campaignsQuery.refetch();
             }}
-            className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-300 transition-all duration-300 hover:border-[#cda434]/30 hover:bg-[#cda434]/10 hover:text-[#e0b83d]"
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-300 transition-all duration-300 hover:border-[#cda434]/30 hover:bg-[#cda434]/10 hover:text-[#e0b83d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cda434]/40"
           >
             <RefreshCw className={`h-4 w-4 ${statsQuery.isFetching ? 'animate-spin' : ''}`} />
             Actualiser
@@ -206,45 +211,16 @@ export default function NotificationsManager() {
         </div>
 
         {stats && !stats.push_configure && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-            <div>
-              <p className="text-sm font-medium text-amber-300">Notifications push non configurées</p>
-              <p className="mt-0.5 text-xs text-amber-400/70">
-                Les clés VAPID manquent côté serveur — les envois échoueront. Contactez l'administrateur technique.
-              </p>
-            </div>
-          </div>
+          <Callout tone="warning" title="Notifications push non configurées">
+            Les clés VAPID manquent côté serveur — les envois échoueront. Contactez l'administrateur
+            technique.
+          </Callout>
         )}
 
         {/* Statistiques */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-slate-900/60 p-6 backdrop-blur">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-[#cda434]/[0.08] to-transparent blur-2xl" />
-            <div className="relative flex items-start justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#cda434]/25 to-[#cda434]/5 ring-1 ring-[#cda434]/25">
-                <Users className="h-5 w-5 text-[#e0b83d]" />
-              </div>
-            </div>
-            <p className="relative mt-5 text-3xl font-bold tracking-tight text-slate-100">{abonnes}</p>
-            <p className="relative mt-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
-              Abonnés notifiables
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-slate-900/60 p-6 backdrop-blur">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-blue-500/[0.07] to-transparent blur-2xl" />
-            <div className="relative flex items-start justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 ring-1 ring-blue-500/20">
-                <Megaphone className="h-5 w-5 text-blue-400" />
-              </div>
-            </div>
-            <p className="relative mt-5 text-3xl font-bold tracking-tight text-slate-100">
-              {stats?.campagnes ?? 0}
-            </p>
-            <p className="relative mt-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
-              Campagnes diffusées
-            </p>
-          </div>
+          <StatCard icon={Users} value={abonnes} label="Abonnés notifiables" tone="gold" />
+          <StatCard icon={Megaphone} value={stats?.campagnes ?? 0} label="Campagnes diffusées" tone="blue" />
           <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-slate-900/60 p-6 backdrop-blur">
             <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br from-emerald-500/[0.07] to-transparent blur-2xl" />
             <div className="relative flex items-start justify-between">
@@ -275,39 +251,30 @@ export default function NotificationsManager() {
           <div className="grid grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-5">
             {/* Formulaire */}
             <div className="space-y-5 lg:col-span-3">
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-500">
-                  Titre de la notification *
-                </label>
+              <Field label="Titre de la notification" required>
                 <input
                   type="text"
                   value={form.titre}
                   maxLength={200}
                   onChange={(e) => setForm((f) => ({ ...f, titre: e.target.value }))}
                   placeholder="Ex : -20% sur tous nos plats ce week-end !"
-                  className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 transition-all focus:border-[#cda434]/50 focus:outline-none focus:ring-2 focus:ring-[#cda434]/30"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-500">
-                  Message *
-                </label>
+              <Field label="Message" required>
                 <textarea
                   value={form.message}
                   maxLength={500}
                   rows={3}
                   onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                   placeholder="Ex : Profitez de notre offre spéciale jusqu'à dimanche soir. Commandez directement depuis l'application !"
-                  className="w-full resize-none rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 transition-all focus:border-[#cda434]/50 focus:outline-none focus:ring-2 focus:ring-[#cda434]/30"
+                  className={`${inputClass} resize-none`}
                 />
                 <p className="mt-1 text-right text-[11px] text-slate-600">{form.message.length}/500</p>
-              </div>
+              </Field>
 
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-500">
-                  Action au clic (bouton de la publicité)
-                </label>
+              <Field label="Action au clic (bouton de la publicité)">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <input
                     type="text"
@@ -315,14 +282,14 @@ export default function NotificationsManager() {
                     maxLength={100}
                     onChange={(e) => setForm((f) => ({ ...f, cta_label: e.target.value }))}
                     placeholder="Texte du bouton (ex : Commander)"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 transition-all focus:border-[#cda434]/50 focus:outline-none focus:ring-2 focus:ring-[#cda434]/30"
+                    className={inputClass}
                   />
                   <input
                     type="text"
                     value={form.cta_url}
                     onChange={(e) => setForm((f) => ({ ...f, cta_url: e.target.value }))}
                     placeholder="Lien (ex : /restauration)"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-sm text-slate-200 placeholder-slate-600 transition-all focus:border-[#cda434]/50 focus:outline-none focus:ring-2 focus:ring-[#cda434]/30"
+                    className={inputClass}
                   />
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -339,13 +306,13 @@ export default function NotificationsManager() {
                     </button>
                   ))}
                 </div>
-              </div>
+              </Field>
             </div>
 
             {/* Média + envoi */}
             <div className="flex flex-col gap-4 lg:col-span-2">
               <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-500">
+                <label className={`${labelClass} flex items-center gap-1.5`}>
                   Affiche / GIF / Vidéo
                 </label>
                 <input
@@ -442,7 +409,7 @@ export default function NotificationsManager() {
             </span>
           </div>
 
-          <div className="overflow-x-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="overflow-x-auto scroll-thin">
             <table className="w-full text-left text-sm">
               <thead className="bg-white/[0.03] text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
@@ -491,27 +458,15 @@ export default function NotificationsManager() {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-                          c.statut === 'envoyee'
-                            ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
-                            : c.statut === 'erreur'
-                              ? 'border-red-500/20 bg-red-500/10 text-red-400'
-                              : 'border-amber-500/20 bg-amber-500/10 text-amber-400'
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            c.statut === 'envoyee' ? 'bg-emerald-400' : c.statut === 'erreur' ? 'bg-red-400' : 'bg-amber-400'
-                          }`}
-                        />
-                        {c.statut === 'envoyee' ? 'Envoyée' : c.statut === 'erreur' ? 'Erreur' : c.statut}
-                      </span>
+                      <Pill
+                        tone={c.statut === 'envoyee' ? 'emerald' : c.statut === 'erreur' ? 'red' : 'amber'}
+                        label={c.statut === 'envoyee' ? 'Envoyée' : c.statut === 'erreur' ? 'Erreur' : c.statut}
+                      />
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => setDeleteTarget(c)}
-                        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cda434]/40"
                         aria-label="Supprimer"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -522,15 +477,11 @@ export default function NotificationsManager() {
                 {campaigns.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-6 py-14">
-                      <div className="mx-auto flex max-w-xs flex-col items-center text-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.04] ring-1 ring-white/[0.08]">
-                          <Megaphone className="h-6 w-6 text-slate-500" />
-                        </div>
-                        <p className="mt-4 text-sm font-medium text-slate-300">Aucune campagne pour le moment</p>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                          Composez votre première publicité : elle sera envoyée à tous les abonnés de l'application.
-                        </p>
-                      </div>
+                      <EmptyState
+                        icon={Megaphone}
+                        title="Aucune campagne pour le moment"
+                        hint="Composez votre première publicité : elle sera envoyée à tous les abonnés de l'application."
+                      />
                     </td>
                   </tr>
                 )}
@@ -540,46 +491,21 @@ export default function NotificationsManager() {
         </div>
 
         {/* Confirmation suppression */}
-        {deleteTarget && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            onClick={() => !deleting && setDeleteTarget(null)}
-          >
-            <div
-              className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-[#101a2e] p-6 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 ring-1 ring-red-500/20">
-                  <Trash2 className="h-5 w-5 text-red-400" />
-                </span>
-                <div>
-                  <h4 className="text-sm font-semibold text-slate-100">Supprimer cette campagne ?</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                    « {deleteTarget.titre} » sera retirée de l'historique. Les notifications déjà reçues ne sont pas
-                    concernées.
-                  </p>
-                </div>
-              </div>
-              <div className="mt-5 flex gap-2">
-                <button
-                  onClick={confirmDelete}
-                  disabled={deleting}
-                  className="flex-1 rounded-xl bg-red-500/90 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-red-500 disabled:opacity-50"
-                >
-                  {deleting ? 'Suppression…' : 'Supprimer'}
-                </button>
-                <button
-                  onClick={() => setDeleteTarget(null)}
-                  disabled={deleting}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.08]"
-                >
-                  Annuler
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ConfirmDialog
+          isOpen={deleteTarget !== null}
+          title="Supprimer cette campagne ?"
+          message={
+            deleteTarget
+              ? `« ${deleteTarget.titre} » sera retirée de l'historique. Les notifications déjà reçues ne sont pas concernées.`
+              : ''
+          }
+          confirmText="Supprimer"
+          isDangerous
+          isLoading={deleting}
+          icon={<Trash2 className="h-6 w-6 text-red-400" />}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
       </div>
     </AdminPage>
   );

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../lib/api";
+import { DEFAULT_FALLBACK_IMAGE } from "../../lib/utils";
 import { useCart } from "../../components/restauration/CartContext";
 import { CheckoutForm, type Customer } from "./CheckoutForm";
 import { OrderSuccessModal } from "./OrderSuccessModal";
@@ -44,8 +45,8 @@ export default function Checkout() {
     const cancelled = searchParams.get("paiement") === "annule";
 
     if (cancelled) {
+      // Paiement annulé : on conserve le panier pour permettre une nouvelle tentative.
       setPaymentReturn({ status: "cancelled", reference });
-      clear();
       setSearchParams({}, { replace: true });
       return;
     }
@@ -112,7 +113,7 @@ export default function Checkout() {
   // Écran dédié pour le retour Djomy
   if (paymentReturn) {
     return (
-      <main className="min-h-screen bg-[#0b0b0b] pt-32 pb-24 text-white flex items-center justify-center px-6">
+      <main className="min-h-screen bg-night pt-28 md:pt-32 pb-24 text-white flex items-center justify-center px-6">
         <div className="max-w-md w-full border border-white/10 bg-white/[0.03] p-10 text-center rounded-2xl backdrop-blur-sm">
           {paymentReturn.status === "checking" && (
             <>
@@ -176,7 +177,7 @@ export default function Checkout() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0b0b0b] pt-32 pb-24 text-white">
+    <main className="min-h-screen bg-night pt-28 md:pt-32 pb-24 text-white">
       <div className="max-w-6xl mx-auto px-6 lg:px-12">
         <div className="mb-12">
           <p className="text-xs tracking-[0.3em] uppercase text-red-400 mb-2 font-medium">
@@ -187,7 +188,7 @@ export default function Checkout() {
 
         {!items.length && !showDeliveryModal ? (
           <div className="border border-white/10 rounded-2xl bg-white/[0.02] p-16 text-center">
-            <ShoppingBag className="mx-auto mb-5 text-white/30" size={48} />
+            <ShoppingBag className="mx-auto mb-5 text-white/50" size={48} />
             <p className="text-white/60 text-lg">Votre panier est actuellement vide.</p>
             <Link
               to="/restauration#menu-commande"
@@ -199,13 +200,13 @@ export default function Checkout() {
         ) : (
           <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 items-start">
             {/* Panier */}
-            <section className="border border-white/10 bg-[#121212] p-6 md:p-8 rounded-xl shadow-2xl">
+            <section className="border border-white/10 bg-night-surface p-6 md:p-8 rounded-xl shadow-2xl">
               <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
                 <h2 className="text-2xl font-serif">Récapitulatif</h2>
                 <button
                   type="button"
                   onClick={clear}
-                  className="text-xs text-white/40 hover:text-red-400 transition"
+                  className="text-xs text-white/50 hover:text-red-400 transition"
                 >
                   Vider le panier
                 </button>
@@ -218,7 +219,7 @@ export default function Checkout() {
                     className="flex gap-4 border-b border-white/5 pb-4 items-center"
                   >
                     <img
-                      src={item.product.image_url || "/placeholder.jpg"}
+                      src={item.product.image_url || DEFAULT_FALLBACK_IMAGE}
                       alt={item.product.nom}
                       className="w-16 h-16 object-cover rounded-lg bg-white/10"
                     />
@@ -236,29 +237,29 @@ export default function Checkout() {
                         <button
                           type="button"
                           onClick={() => remove(item.product.id)}
-                          className="p-1 rounded border border-white/10 hover:bg-white/10 transition"
+                          className="p-2.5 rounded border border-white/10 hover:bg-white/10 transition"
                           aria-label="Diminuer la quantité"
                         >
-                          <Minus size={12} />
+                          <Minus className="h-4 w-4" />
                         </button>
                         <span className="text-xs px-2">{item.quantity}</span>
                         <button
                           type="button"
                           onClick={() => add(item.product)}
-                          className="p-1 rounded border border-white/10 hover:bg-white/10 transition"
+                          className="p-2.5 rounded border border-white/10 hover:bg-white/10 transition"
                           aria-label="Augmenter la quantité"
                         >
-                          <Plus size={12} />
+                          <Plus className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => {
                             for (let i = 0; i < item.quantity; i++) remove(item.product.id);
                           }}
-                          className="ml-auto text-white/30 hover:text-red-400 transition p-1"
+                          className="ml-auto text-white/50 hover:text-red-400 transition p-2.5"
                           aria-label="Retirer l'article"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </div>

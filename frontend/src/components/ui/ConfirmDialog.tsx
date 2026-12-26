@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
@@ -15,6 +15,7 @@ interface ConfirmDialogProps {
   icon?: React.ReactNode;
 }
 
+/** Boîte de dialogue de confirmation (portail) : Escape, focus auto sur Annuler, a11y. */
 export function ConfirmDialog({
   isOpen,
   title,
@@ -27,6 +28,23 @@ export function ConfirmDialog({
   onCancel,
   icon,
 }: ConfirmDialogProps) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  // Fermeture au clavier (Escape) pendant l'ouverture
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onCancel]);
+
+  // Focus automatique sur le bouton Annuler à l'ouverture
+  useEffect(() => {
+    if (isOpen) cancelRef.current?.focus();
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -35,19 +53,17 @@ export function ConfirmDialog({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      onCancel();
-    }
-  };
-
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="modal-enter fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       onClick={handleBackdropClick}
-      onKeyDown={handleKeyDown}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/90 shadow-2xl shadow-black/50 backdrop-blur-xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/90 shadow-2xl shadow-black/50 backdrop-blur-xl"
+      >
         {/* En-tête avec accent doré */}
         <div className="relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-[#cda434]/[0.08] via-transparent to-transparent" />
@@ -92,6 +108,7 @@ export function ConfirmDialog({
         {/* Actions */}
         <div className="flex items-center justify-end gap-3 px-7 py-5">
           <button
+            ref={cancelRef}
             onClick={onCancel}
             disabled={isLoading}
             className="rounded-xl border border-white/10 bg-white/[0.06] px-5 py-2.5 text-sm font-medium text-slate-300 transition-all duration-300 hover:bg-white/[0.1] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cda434]/40 disabled:cursor-not-allowed disabled:opacity-50"

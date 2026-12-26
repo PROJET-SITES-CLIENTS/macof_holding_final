@@ -92,7 +92,7 @@ export default function Login() {
                 required
                 placeholder="admin@macof-holding.com"
                 autoComplete="email"
-                className="rounded-xl border-white/10 bg-slate-900/60 pl-11 text-slate-100 placeholder:text-slate-500 focus-visible:border-[#cda434]/50 focus-visible:ring-[#cda434]/40"
+                className="pl-11 text-slate-100"
               />
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function Login() {
                 required
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="rounded-xl border-white/10 bg-slate-900/60 pl-11 text-slate-100 placeholder:text-slate-500 focus-visible:border-[#cda434]/50 focus-visible:ring-[#cda434]/40"
+                className="pl-11 text-slate-100"
               />
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function Login() {
           </Button>
         </form>
 
-        <p className="mt-8 text-center text-xs text-slate-600">
+        <p className="mt-8 text-center text-xs text-slate-500">
           Accès réservé aux administrateurs MACOF Holding.
         </p>
       </div>

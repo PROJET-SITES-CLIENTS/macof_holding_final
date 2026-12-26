@@ -4,7 +4,7 @@ import { Input } from '../../components/ui/Input';
 import { mergeContent, getImageUrl, DEFAULT_FALLBACK_IMAGE, parseServices } from '../../lib/utils';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +20,7 @@ const fallbackContent: Record<string, string> = {
   vision_text_1: "MACOF Fishing valorise les ressources halieutiques guinéennes dans le respect strict des quotas et des écosystèmes marins.",
   vision_text_2: "Notre flotte moderne et nos usines de traitement intégrées nous permettent de garantir une fraîcheur absolue et de répondre aux exigences des marchés internationaux les plus stricts.",
   contact_email: 'export.fishing@macofholding.com',
-  contact_phone: '+224 625 00 00 00',
+  contact_phone: '+224 625 74 46 26',
 };
 
 const fallbackServices = [
@@ -35,7 +35,15 @@ export default function Fishing() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [content, setContent] = useState<Record<string, string> | null>(null);
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [formData, setFormData] = useState({ nom_complet: '', email: '', telephone: '', objet: '', message: '' });
+  const [formData, setFormData] = useState({
+    nom_complet: '',
+    email: '',
+    objet: '', // Volume souhaité (Tonnage)
+    port_dechargement: '', // Port de décharge
+    type_produit: 'Poissons Pélagiques (Congelés)', // Type de produit
+    incoterm: 'FOB Conakry', // Incoterm
+    message: '', // Spécifications
+  });
   const [reference, setReference] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
   const [filialeData, setFilialeData] = useState<any>(null);
@@ -52,31 +60,26 @@ export default function Fishing() {
     });
   }, []);
 
-  // Polling every 30s
-  useEffect(() => {
-    const poll = setInterval(() => {
-      Promise.all([
-        api.get(`/pages/${SLUG}`).catch(() => null),
-        api.get(`/filiales/${SLUG}`).catch(() => null)
-      ]).then(([pagesRes, filialesRes]) => {
-        if (pagesRes?.data?.success) setContent(mergeContent(fallbackContent, pagesRes.data.data));
-        if (filialesRes?.data?.success) setFilialeData(filialesRes.data.data);
-      });
-    }, 30000);
-    return () => clearInterval(poll);
-  }, []);
-
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormStatus('loading');
     try {
-      const response = await api.post('/demandes', { ...formData, filiale: 'fishing', type_demande: 'devis' });
+      const objet = [formData.type_produit, formData.port_dechargement, formData.incoterm, formData.objet].filter(Boolean).join(' | ');
+      const response = await api.post('/demandes', {
+        nom_complet: formData.nom_complet,
+        email: formData.email,
+        telephone: '',
+        objet,
+        message: formData.message,
+        filiale: 'fishing',
+        type_demande: 'devis',
+      });
       if (response.data.success) {
         setReference(response.data.data?.reference || '');
         setWhatsappUrl(response.data.data?.whatsapp_url || '');
       }
       setFormStatus('success');
-      setFormData({ nom_complet: '', email: '', telephone: '', objet: '', message: '' });
+      setFormData({ nom_complet: '', email: '', objet: '', port_dechargement: '', type_produit: 'Poissons Pélagiques (Congelés)', incoterm: 'FOB Conakry', message: '' });
     } catch (err) {
       console.error('Erreur formulaire:', err);
       setFormStatus('error');
@@ -100,19 +103,19 @@ export default function Fishing() {
     <div ref={containerRef} className="bg-background">
         
         {/* Header Filiale */}
-        <section className="header-section relative h-screen flex items-center justify-center overflow-hidden">
+        <section className="header-section relative min-h-[85vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-blue-900/40 to-background z-10" />
             <img src={getImageUrl(content?.hero_bg || fallbackContent.hero_bg)} alt="Pêche Industrielle en haute mer" className="header-img w-full h-[120%] object-cover -top-[10%] absolute opacity-80" onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }} />
           </div>
           <div className="relative z-20 text-center px-4 max-w-5xl mt-20">
-            <p className="text-white text-xs uppercase tracking-[0.4em] font-sans mb-6 reveal-up">{content?.hero_subtitle || fallbackContent.hero_subtitle}</p>
-            <h1 className="text-7xl md:text-9xl font-serif text-white mb-8 font-light leading-none reveal-up">{content?.hero_title || fallbackContent.hero_title}</h1>
+            <p className="eyebrow text-white mb-6 reveal-up">{content?.hero_subtitle || fallbackContent.hero_subtitle}</p>
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl break-words font-serif text-white mb-8 font-light reveal-up">{content?.hero_title || fallbackContent.hero_title}</h1>
             <p className="text-xl md:text-2xl text-white/90 font-light font-sans max-w-3xl mx-auto leading-relaxed reveal-up">
               {content?.hero_desc || fallbackContent.hero_desc}
             </p>
             <div className="mt-12 reveal-up">
-              <Button variant="luxury" size="lg" className="bg-white/10 backdrop-blur-md border-white/20 hover:bg-white hover:text-black transition-all duration-500 text-sm tracking-widest uppercase">
+              <Button variant="luxury" size="lg" onClick={() => document.getElementById('flotte')?.scrollIntoView({ behavior: 'smooth' })} className="bg-white/10 backdrop-blur-md border-white/20 hover:bg-white hover:text-black transition-all duration-500 text-sm tracking-widest uppercase">
                 Consulter notre flotte
               </Button>
             </div>
@@ -126,7 +129,7 @@ export default function Fishing() {
         {/* Présentation */}
         <section className="content-section py-32 bg-secondary relative z-20">
           <div className="max-w-4xl mx-auto px-6 text-center reveal-up">
-            <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-6">{content?.vision_title || fallbackContent.vision_title}</h2>
+            <h2 className="eyebrow text-red-200 mb-6">{content?.vision_title || fallbackContent.vision_title}</h2>
             <p className="text-2xl font-serif text-white leading-relaxed font-light mb-8">
               {content?.vision_text_1 || fallbackContent.vision_text_1}
             </p>
@@ -140,7 +143,7 @@ export default function Fishing() {
         <section className="py-32 bg-background border-t border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
             <div className="text-center mb-20 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-4">Notre Charte Éthique</h2>
+              <h2 className="eyebrow text-red-200 mb-4">Notre Charte Éthique</h2>
               <h3 className="text-4xl font-serif text-white">L'Océan, Notre Avenir</h3>
             </div>
             
@@ -179,7 +182,7 @@ export default function Fishing() {
         {/* Catalogue Produits */}
         <section className="py-32 bg-secondary border-t border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center reveal-up">
-            <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-6">Nos Espèces Phares</h2>
+            <h2 className="eyebrow text-red-200 mb-6">Nos Espèces Phares</h2>
             <h3 className="text-4xl md:text-5xl font-serif text-white mb-16">Catalogue Produits</h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               {[
@@ -199,7 +202,7 @@ export default function Fishing() {
               ))}
             </div>
             <div className="mt-12">
-               <Button variant="outline" className="text-white border-white hover:bg-white hover:text-black">
+               <Button variant="outline" onClick={() => window.open('/plaquette-macof-holding.pdf', '_blank', 'noopener')} className="text-white border-white hover:bg-white hover:text-black">
                  Télécharger le catalogue complet (PDF)
                </Button>
             </div>
@@ -207,7 +210,7 @@ export default function Fishing() {
         </section>
 
         {/* Flotte & Certifications */}
-        <section className="py-32 bg-card relative overflow-hidden">
+        <section id="flotte" className="py-32 bg-card relative overflow-hidden">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="reveal-up grid grid-cols-2 gap-4">
               <img src={getImageUrl("https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=800&auto=format&fit=crop")} alt="Flotte de Pêche" className="w-full h-64 object-cover filter grayscale-[20%]" onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }} />
@@ -256,10 +259,10 @@ export default function Fishing() {
               
               <div>
                 {formStatus === 'success' ? (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-                    <p className="text-green-800 font-medium">Votre demande a été envoyée !</p>
-                    <p className="text-green-600 text-sm">Référence: {reference}</p>
-                    <p className="text-green-700 text-sm mt-1">Notre département commercial export vous contactera dans les plus brefs délais.</p>
+                  <div className="bg-green-500/10 border border-green-500/30 text-green-400 rounded-lg p-4 text-center">
+                    <p className="text-green-400 font-medium">Votre demande a été envoyée !</p>
+                    <p className="text-white/70 text-sm">Référence: {reference}</p>
+                    <p className="text-white/60 text-sm mt-1">Notre département commercial export vous contactera dans les plus brefs délais.</p>
                     {whatsappUrl && (
                       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
                          className="inline-flex items-center gap-2 mt-3 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
@@ -268,7 +271,7 @@ export default function Fishing() {
                       </a>
                     )}
                     <div className="mt-4">
-                      <Button variant="outline" className="text-green-700 border-green-300 hover:bg-green-100" onClick={() => { setFormStatus('idle'); setReference(''); setWhatsappUrl(''); }}>Nouvelle demande</Button>
+                      <Button variant="outline" className="text-white/70 border-white/20 hover:bg-white/10" onClick={() => { setFormStatus('idle'); setReference(''); setWhatsappUrl(''); }}>Nouvelle demande</Button>
                     </div>
                   </div>
                 ) : (
@@ -288,7 +291,7 @@ export default function Fishing() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-widest text-gray-500">Type de produit</label>
-                        <select className="flex h-10 w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-primary">
+                        <select value={formData.type_produit} onChange={(e) => setFormData({ ...formData, type_produit: e.target.value })} className="appearance-none pr-10 bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat flex h-10 w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-primary bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg_xmlns=%22http://www.w3.org/2000/svg%22_fill=%22none%22_viewBox=%220_0_24_24%22_stroke=%22%239ca3af%22_stroke-width=%222%22%3E%3Cpath_stroke-linecap=%22round%22_stroke-linejoin=%22round%22_d=%22M19_9l-7_7-7-7%22/%3E%3C/svg%3E')]">
                           <option>Poissons Pélagiques (Congelés)</option>
                           <option>Poissons Démersaux</option>
                           <option>Céphalopodes</option>
@@ -303,12 +306,12 @@ export default function Fishing() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                       <div className="space-y-2">
-                        <label className="text-xs uppercase tracking-widest text-gray-500">Destination (Pays/Port)</label>
-                        <Input required placeholder="Ex: Port de Valence, Espagne" value={formData.telephone} onChange={(e) => setFormData({ ...formData, telephone: e.target.value })} className="border-gray-200" />
+                        <label className="text-xs uppercase tracking-widest text-gray-500">Port de décharge</label>
+                        <Input required placeholder="Ex: Port autonome de Conakry" value={formData.port_dechargement} onChange={(e) => setFormData({ ...formData, port_dechargement: e.target.value })} className="border-gray-200" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-widest text-gray-500">Incoterm Souhaité</label>
-                        <select className="flex h-10 w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-primary">
+                        <select value={formData.incoterm} onChange={(e) => setFormData({ ...formData, incoterm: e.target.value })} className="appearance-none pr-10 bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat flex h-10 w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-primary bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg_xmlns=%22http://www.w3.org/2000/svg%22_fill=%22none%22_viewBox=%220_0_24_24%22_stroke=%22%239ca3af%22_stroke-width=%222%22%3E%3Cpath_stroke-linecap=%22round%22_stroke-linejoin=%22round%22_d=%22M19_9l-7_7-7-7%22/%3E%3C/svg%3E')]">
                           <option>FOB Conakry</option>
                           <option>CFR</option>
                           <option>CIF</option>
@@ -327,8 +330,8 @@ export default function Fishing() {
                         placeholder="Précisez le calibre attendu, type de conditionnement (cartons, blocs)..."
                       />
                     </div>
-                    <Button variant="luxury" size="lg" className="w-full bg-primary text-white hover:bg-primary/90" disabled={formStatus === 'loading'}>
-                      {formStatus === 'loading' ? 'Envoi...' : 'Solliciter le département commercial'}
+                    <Button variant="luxury" size="lg" className="w-full bg-primary text-white hover:bg-primary/90 disabled:opacity-60" disabled={formStatus === 'loading'}>
+                      {formStatus === 'loading' ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Envoi...</>) : 'Solliciter le département commercial'}
                     </Button>
                   </form>
                 )}

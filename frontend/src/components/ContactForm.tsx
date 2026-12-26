@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 
 export interface FilialeOption {
@@ -175,7 +175,7 @@ export function ContactForm({
           name="filiale"
           value={formData.filiale}
           onChange={handleChange}
-          className="flex h-11 w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-primary transition-colors"
+          className="flex h-11 w-full appearance-none rounded-sm border border-gray-200 bg-white px-3 py-2 pr-10 text-sm text-black focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/30 transition-colors bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 fill=%22none%22 viewBox=%220 0 24 24%22 stroke=%22%239ca3af%22 stroke-width=%222%22%3E%3Cpath stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M19 9l-7 7-7-7%22/%3E%3C/svg%3E')] bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat"
         >
           {listFiliales.map((f, idx) => (
             <option key={f.id || f.slug || idx} value={f.nom}>
@@ -253,7 +253,7 @@ export function ContactForm({
           value={formData.message}
           onChange={handleChange}
           rows={4}
-          className="flex w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-primary transition-all placeholder:text-gray-400 resize-y"
+          className="flex w-full rounded-sm border border-gray-200 bg-white px-3 py-2 text-sm text-black focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/30 transition-all placeholder:text-gray-400 resize-y"
           placeholder="Décrivez votre projet ou votre demande..."
         />
       </div>
@@ -262,10 +262,17 @@ export function ContactForm({
         type="submit"
         variant="luxury"
         size="lg"
-        className="w-full bg-primary text-white hover:bg-primary/90 transition-colors"
+        className="w-full bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-60"
         disabled={formStatus === 'loading'}
       >
-        {formStatus === 'loading' ? 'Envoi en cours...' : 'Envoyer la demande'}
+        {formStatus === 'loading' ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Envoi en cours...
+          </>
+        ) : (
+          'Envoyer la demande'
+        )}
       </Button>
     </form>
   );

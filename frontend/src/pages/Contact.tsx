@@ -3,6 +3,7 @@ import { useSettings } from '../hooks/useSettings';
 import { MapPin, Phone, Mail, Clock, Building2, Globe2, MessageCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { DEFAULT_FALLBACK_IMAGE } from '../lib/utils';
 import DOMPurify from 'dompurify';
 
 // Fallback data
@@ -79,14 +80,14 @@ export default function Contact() {
     <div className="bg-background min-h-screen">
 
       {/* Hero Contact */}
-      <section className="relative pt-32 pb-24 bg-[#0a0a0a] overflow-hidden">
+      <section className="relative pt-28 md:pt-32 pb-24 bg-night overflow-hidden">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-[url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop')] bg-cover opacity-[0.08] mix-blend-screen mask-image-gradient-l" />
-        
-        <div className="max-w-[100rem] mx-auto px-6 lg:px-12 relative z-10">
+
+        <div className="container-x relative z-10">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-3 px-4 py-2 border border-primary/30 bg-primary/10 mb-8">
               <Globe2 className="text-primary" size={16} />
-              <span className="text-primary text-xs uppercase tracking-widest font-semibold">Présence Internationale</span>
+              <span className="eyebrow text-primary">Présence Internationale</span>
             </div>
             <h1 className="text-5xl md:text-7xl font-serif text-white font-light mb-8 leading-[1.1]">
               {c.title ? (
@@ -103,8 +104,8 @@ export default function Contact() {
       </section>
 
       {/* Split-Screen Contact */}
-      <section className="py-24 bg-background border-t border-white/5">
-        <div className="max-w-[100rem] mx-auto px-6 lg:px-12">
+      <section className="section-pad bg-background border-t border-white/5">
+        <div className="container-x">
           
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-16 lg:gap-24 items-start">
             
@@ -113,9 +114,9 @@ export default function Contact() {
               
               {/* Carte Siège Social */}
               <div className="relative h-72 w-full overflow-hidden bg-card border border-white/10 group">
-                <img 
-                  src="https://media.istockphoto.com/id/2151279547/photo/business-thinking-or-black-woman-in-office-with-laptop-insight-or-decision-planning-or.webp?a=1&b=1&s=612x612&w=0&k=20&c=ezzg81O81KydwktxCV6XlaZDLs7CAbf7fNjKc_48RbM=" 
-                  alt="Siège Social" 
+                <img
+                  src={DEFAULT_FALLBACK_IMAGE}
+                  alt="Siège Social"
                   className="w-full h-full object-cover opacity-60 filter grayscale-[50%] group-hover:scale-105 group-hover:grayscale-0 transition-all duration-700" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
@@ -226,7 +227,7 @@ export default function Contact() {
               title="Carte Siège MACOF"
             ></iframe>
             <div className="absolute top-6 left-6 bg-background/95 backdrop-blur-md px-6 py-3 border border-white/10 shadow-xl">
-              <span className="text-xs uppercase tracking-widest text-primary font-sans font-semibold flex items-center gap-2">
+              <span className="eyebrow text-primary font-sans flex items-center gap-2">
                 <MapPin size={14} /> {c.map_label || FALLBACK.map_label}
               </span>
             </div>

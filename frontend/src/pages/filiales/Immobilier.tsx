@@ -4,7 +4,7 @@ import { Input } from '../../components/ui/Input';
 import { mergeContent, getImageUrl, DEFAULT_FALLBACK_IMAGE, parseServices } from '../../lib/utils';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MessageCircle, HardHat, Building2, Landmark, Hammer, Ruler } from 'lucide-react';
+import { MessageCircle, HardHat, Building2, Landmark, Hammer, Ruler, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -67,15 +67,6 @@ export default function Immobilier() {
     });
   }, []);
 
-  useEffect(() => {
-    const poll = setInterval(() => {
-      api.get(`/pages/${SLUG}`)
-        .then(res => { if (res.data.success) setContent(mergeContent(fallbackContent, res.data.data)); })
-        .catch(() => {});
-    }, 30000);
-    return () => clearInterval(poll);
-  }, []);
-
   const [realisations, setRealisations] = useState<any[]>([]);
   useEffect(() => {
     api.get('/galerie?filiale=immobilier&limit=100').then(res => {
@@ -131,21 +122,21 @@ export default function Immobilier() {
   return (
     <div ref={containerRef} className="bg-white">
         {/* Header B2B Strict */}
-        <section className="header-section relative h-screen flex items-center justify-center overflow-hidden bg-black">
+        <section className="header-section relative min-h-[85vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden bg-black">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black/90 z-10" />
             <img
               src={getImageUrl(content?.hero_bg || fallbackContent.hero_bg)}
               alt="MACOF Immobilier"
-              className="header-img w-full h-[120%] object-cover -top-[10%] absolute opacity-80 filter grayscale-[40%]"
+              className="header-img w-full h-[120%] object-cover -top-[10%] absolute opacity-80 img-tone"
               onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }}
             />
           </div>
           <div className="relative z-20 text-center px-4 max-w-5xl mt-20">
-            <p className="text-red-500 text-xs uppercase tracking-[0.4em] font-sans mb-6 font-semibold reveal-up">
+            <p className="eyebrow text-red-500 mb-6 reveal-up">
               {content?.hero_subtitle || fallbackContent.hero_subtitle}
             </p>
-            <h1 className="text-6xl md:text-8xl font-serif text-white mb-8 font-light leading-none reveal-up">
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl break-words font-serif text-white mb-8 font-light reveal-up">
               {content?.hero_title || fallbackContent.hero_title}
             </h1>
             <p className="text-xl md:text-2xl text-gray-300 font-light font-sans max-w-3xl mx-auto leading-relaxed reveal-up border-t border-white/20 pt-8">
@@ -159,7 +150,7 @@ export default function Immobilier() {
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
               <div className="reveal-up">
-                <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-6 font-semibold flex items-center gap-3">
+                <h2 className="eyebrow text-red-600 mb-6 flex items-center gap-3">
                   <span className="w-8 h-px bg-red-600"></span>
                   {content?.vision_title || fallbackContent.vision_title}
                 </h2>
@@ -173,11 +164,11 @@ export default function Immobilier() {
                 <div className="mt-16 grid grid-cols-2 gap-12 border-t border-gray-200 pt-12">
                   <div>
                     <h4 className="text-5xl font-serif text-gray-900 mb-2">{content?.stat_1_value || fallbackContent.stat_1_value}</h4>
-                    <p className="text-xs text-red-600 uppercase tracking-widest font-sans font-semibold">{content?.stat_1_label || fallbackContent.stat_1_label}</p>
+                    <p className="eyebrow text-red-600">{content?.stat_1_label || fallbackContent.stat_1_label}</p>
                   </div>
                   <div>
                     <h4 className="text-5xl font-serif text-gray-900 mb-2">{content?.stat_2_value || fallbackContent.stat_2_value}</h4>
-                    <p className="text-xs text-red-600 uppercase tracking-widest font-sans font-semibold">{content?.stat_2_label || fallbackContent.stat_2_label}</p>
+                    <p className="eyebrow text-red-600">{content?.stat_2_label || fallbackContent.stat_2_label}</p>
                   </div>
                 </div>
               </div>
@@ -186,7 +177,7 @@ export default function Immobilier() {
                   <img
                     src="https://images.unsplash.com/photo-1541888081119-74d156828551?q=80&w=1000&auto=format&fit=crop"
                     alt="Ingénierie BTP" 
-                    className="w-full h-full object-cover filter grayscale-[10%]"
+                    className="img-tone w-full h-full object-cover"
                     onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }}
                   />
                 </div>
@@ -203,7 +194,7 @@ export default function Immobilier() {
         {/* Nos Compétences (Cartes Visuelles) */}
         <section className="py-32 bg-gray-50 border-y border-gray-200">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center reveal-up">
-             <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Savoir-faire</h2>
+             <h2 className="eyebrow text-red-600 mb-4">Savoir-faire</h2>
              <h3 className="text-4xl md:text-5xl font-serif text-gray-900 mb-20">Nos Compétences <span className="italic text-gray-500">BTP</span></h3>
              
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
@@ -224,7 +215,7 @@ export default function Immobilier() {
         <section className="py-32 bg-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
             <div className="text-center mb-20 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Méthodologie BTP</h2>
+              <h2 className="eyebrow text-red-600 mb-4">Méthodologie BTP</h2>
               <h3 className="text-4xl md:text-5xl font-serif text-gray-900">Un processus maîtrisé <span className="italic text-gray-500">de A à Z</span></h3>
             </div>
             
@@ -238,7 +229,7 @@ export default function Immobilier() {
                   { n: "03", t: "Construction", d: "Déploiement des engins et réalisation des travaux sous haute supervision." },
                   { n: "04", t: "Livraison & Suivi", d: "Contrôle qualité final, remise des clés et gestion des garanties." }
                 ].map((step, i) => (
-                  <div key={i} className="bg-white p-8 border border-gray-200 shadow-sm relative group hover:-translate-y-2 transition-transform duration-300 reveal-up">
+                  <div key={i} className="bg-white p-8 border border-gray-200 shadow-sm relative group hover:-translate-y-1 transition-transform duration-300 reveal-up">
                     <div className="w-12 h-12 bg-red-600 text-white flex items-center justify-center font-serif text-xl mb-6 shadow-lg">
                       {step.n}
                     </div>
@@ -252,9 +243,9 @@ export default function Immobilier() {
         </section>
 
         {/* Galerie Réalisations */}
-        <section className="py-32 bg-gray-900 border-t border-gray-800">
+        <section className="py-32 bg-night border-t border-white/10">
           <div className="max-w-[100rem] mx-auto px-6 lg:px-12 text-center reveal-up">
-            <h2 className="text-sm font-sans tracking-[0.3em] text-red-500 uppercase mb-6 font-semibold">Nos Projets</h2>
+            <h2 className="eyebrow text-red-500 mb-6">Nos Projets</h2>
             <h3 className="text-4xl md:text-5xl font-serif text-white mb-16">Galerie des <span className="italic text-gray-400">Réalisations</span></h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
@@ -264,7 +255,7 @@ export default function Immobilier() {
                     <img
                       src={getImageUrl((item.image || item.image_path))}
                       alt={(item.title || item.titre)}
-                      className="w-full h-full object-cover filter grayscale-[20%] group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 opacity-80 group-hover:opacity-100"
+                      className="img-tone w-full h-full object-cover opacity-80 group-hover:opacity-100"
                       onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 text-left">
@@ -297,7 +288,7 @@ export default function Immobilier() {
           <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start reveal-up">
               <div>
-                <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Consultation</h2>
+                <h2 className="eyebrow text-red-600 mb-4">Consultation</h2>
                 <h3 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">Confiez-nous <br/>votre <span className="italic text-gray-500">projet BTP.</span></h3>
                 <p className="text-gray-600 font-light max-w-md mb-12 leading-relaxed">
                   Qu'il s'agisse d'un projet de construction civile, d'une promotion immobilière ou d'un aménagement d'envergure, le bureau d'études MACOF Immobilier est à votre disposition.
@@ -312,18 +303,18 @@ export default function Immobilier() {
               
               <div>
                 {formStatus === 'success' ? (
-                  <div className="bg-green-50 border border-green-200 p-8 text-center">
-                    <p className="text-green-800 font-serif text-2xl mb-4">Demande transmise avec succès</p>
-                    <p className="text-green-700 text-sm mb-2">Référence: <span className="font-semibold">{reference}</span></p>
-                    <p className="text-green-600 text-sm mb-6">Notre département ingénierie prendra contact avec vous dans les plus brefs délais.</p>
+                  <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-8 text-center">
+                    <p className="text-green-400 font-serif text-2xl mb-4">Demande transmise avec succès</p>
+                    <p className="text-white/70 text-sm mb-2">Référence: <span className="text-white font-semibold">{reference}</span></p>
+                    <p className="text-white/60 text-sm mb-6">Notre département ingénierie prendra contact avec vous dans les plus brefs délais.</p>
                     {whatsappUrl && (
                       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
                          className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded hover:bg-green-700 font-medium">
                         <MessageCircle size={18} /> Continuer sur WhatsApp
                       </a>
                     )}
-                    <div className="mt-6 pt-6 border-t border-green-200">
-                      <Button variant="outline" className="text-green-700 border-green-300 hover:bg-green-100 w-full" onClick={() => { setFormStatus('idle'); setReference(''); setWhatsappUrl(''); }}>Initier un autre projet</Button>
+                    <div className="mt-6 pt-6 border-t border-white/10">
+                      <Button variant="outline" className="text-white/70 border-white/20 hover:bg-white/10 w-full" onClick={() => { setFormStatus('idle'); setReference(''); setWhatsappUrl(''); }}>Initier un autre projet</Button>
                     </div>
                   </div>
                 ) : (
@@ -346,7 +337,7 @@ export default function Immobilier() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-widest text-gray-500 font-semibold">Nature du projet</label>
-                        <select value={formData.nature_projet} onChange={(e) => setFormData({ ...formData, nature_projet: e.target.value })} className="flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-red-600">
+                        <select value={formData.nature_projet} onChange={(e) => setFormData({ ...formData, nature_projet: e.target.value })} className="appearance-none pr-10 bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-red-600 bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg_xmlns=%22http://www.w3.org/2000/svg%22_fill=%22none%22_viewBox=%220_0_24_24%22_stroke=%22%239ca3af%22_stroke-width=%222%22%3E%3Cpath_stroke-linecap=%22round%22_stroke-linejoin=%22round%22_d=%22M19_9l-7_7-7-7%22/%3E%3C/svg%3E')]">
                           <option>Gros œuvre & Bâtiment</option>
                           <option>Génie Civil & VRD</option>
                           <option>Promotion Immobilière</option>
@@ -355,7 +346,7 @@ export default function Immobilier() {
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-widest text-gray-500 font-semibold">Budget Estimé</label>
-                        <select value={formData.budget} onChange={(e) => setFormData({ ...formData, budget: e.target.value })} className="flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-red-600">
+                        <select value={formData.budget} onChange={(e) => setFormData({ ...formData, budget: e.target.value })} className="appearance-none pr-10 bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-red-600 bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg_xmlns=%22http://www.w3.org/2000/svg%22_fill=%22none%22_viewBox=%220_0_24_24%22_stroke=%22%239ca3af%22_stroke-width=%222%22%3E%3Cpath_stroke-linecap=%22round%22_stroke-linejoin=%22round%22_d=%22M19_9l-7_7-7-7%22/%3E%3C/svg%3E')]">
                           <option>&lt; 1 Milliard GNF</option>
                           <option>1 - 5 Milliards GNF</option>
                           <option>5 - 10 Milliards GNF</option>
@@ -367,8 +358,8 @@ export default function Immobilier() {
                       <label className="text-xs uppercase tracking-widest text-gray-500 font-semibold">Cahier des charges synthétique</label>
                       <textarea required rows={5} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} className="flex w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-red-600" placeholder="Décrivez les grandes lignes de votre projet..." />
                     </div>
-                    <Button variant="luxury" size="lg" className="w-full bg-gray-900 text-white hover:bg-red-600 transition-colors uppercase tracking-widest text-sm" disabled={formStatus === 'loading'}>
-                      {formStatus === 'loading' ? 'Transmission...' : 'Soumettre le dossier'}
+                    <Button variant="luxury" size="lg" className="w-full bg-gray-900 text-white hover:bg-red-600 transition-colors uppercase tracking-widest text-sm disabled:opacity-60" disabled={formStatus === 'loading'}>
+                      {formStatus === 'loading' ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Transmission...</>) : 'Soumettre le dossier'}
                     </Button>
                   </form>
                 )}

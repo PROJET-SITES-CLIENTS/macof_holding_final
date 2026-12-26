@@ -9,10 +9,14 @@ import {
   Image as ImageIcon,
   Upload,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { api } from '../../lib/api';
 import { getImageUrl } from '../../lib/utils';
 import { AdminPage } from '../../components/ui/AdminPage';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Pill } from '../../components/ui/Pill';
+import { inputClass, labelClass } from '../../components/ui/AdminInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -128,11 +132,11 @@ export default function TemoignagesManager() {
       if (uploadRes.data.success) {
         handleChange(id, 'avatar_url', uploadRes.data.data.url);
       } else {
-        alert('Erreur lors du téléchargement de l\'image.');
+        toast.error("Erreur lors du téléchargement de l'image.");
       }
     } catch (error) {
       console.error('Upload error:', error);
-      alert('Erreur serveur lors du téléchargement.');
+      toast.error('Erreur serveur lors du téléchargement.');
     }
   };
 
@@ -159,7 +163,7 @@ export default function TemoignagesManager() {
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
       console.error('Erreur save temoignages:', err);
-      alert('Erreur lors de la sauvegarde.');
+      toast.error('Erreur lors de la sauvegarde.');
     } finally {
       setSaving(false);
     }
@@ -187,7 +191,7 @@ export default function TemoignagesManager() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {saved && (
-            <div className="inline-flex items-center gap-2 text-emerald-400 text-sm font-medium bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-2.5">
+            <div className="inline-flex items-center gap-2 text-emerald-400 text-xs font-medium bg-emerald-400/10 border border-emerald-500/20 rounded-xl px-3 py-2">
               <CheckCircle className="h-4 w-4" />
               Sauvegardé !
             </div>
@@ -217,19 +221,21 @@ export default function TemoignagesManager() {
       {/* List */}
       <div className="grid grid-cols-1 gap-6">
         {temoignages.length === 0 ? (
-          <div className="text-center py-16 px-6 bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur flex flex-col items-center">
-            <div className="h-14 w-14 rounded-full bg-white/[0.04] flex items-center justify-center mb-4">
-              <MessageSquareQuote className="h-6 w-6 text-slate-500" />
-            </div>
-            <h3 className="text-sm font-medium text-slate-300 mb-1">Aucun témoignage</h3>
-            <p className="text-sm text-slate-500 mb-6">Ajoutez votre premier témoignage client pour l'afficher sur la page d'accueil.</p>
-            <button
-              onClick={handleAddTemoignage}
-              className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-sm transition-all duration-300 hover:brightness-105 active:scale-[0.98]"
-            >
-              <Plus className="h-4 w-4" />
-              Ajouter un témoignage
-            </button>
+          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur px-6 py-16">
+            <EmptyState
+              icon={MessageSquareQuote}
+              title="Aucun témoignage"
+              hint="Ajoutez votre premier témoignage client pour l'afficher sur la page d'accueil."
+              action={
+                <button
+                  onClick={handleAddTemoignage}
+                  className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-sm transition-all duration-300 hover:brightness-105 active:scale-[0.98]"
+                >
+                  <Plus className="h-4 w-4" />
+                  Ajouter un témoignage
+                </button>
+              }
+            />
           </div>
         ) : (
           temoignages.map((tem) => (
@@ -238,7 +244,7 @@ export default function TemoignagesManager() {
                 <div className="flex flex-col lg:flex-row gap-8">
                   {/* Avatar Upload */}
                   <div className="flex-shrink-0 w-32">
-                    <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Avatar</label>
+                    <label className={labelClass}>Avatar</label>
                     <div className="relative aspect-square rounded-full border-2 border-dashed border-white/15 overflow-hidden bg-slate-900/60 hover:border-[#cda434]/60 transition-colors group/avatar cursor-pointer">
                       {tem.avatar_url ? (
                         <img
@@ -272,65 +278,59 @@ export default function TemoignagesManager() {
                   <div className="flex-1 space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Nom</label>
+                        <label className={labelClass}>Nom</label>
                         <input
                           type="text"
                           value={tem.nom}
                           onChange={(e) => handleChange(tem.id, 'nom', e.target.value)}
                           placeholder="Ex : Ousmane Sylla"
-                          className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
+                          className={inputClass}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Poste</label>
+                        <label className={labelClass}>Poste</label>
                         <input
                           type="text"
                           value={tem.poste}
                           onChange={(e) => handleChange(tem.id, 'poste', e.target.value)}
                           placeholder="Ex : Directeur Général"
-                          className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
+                          className={inputClass}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Entreprise</label>
+                        <label className={labelClass}>Entreprise</label>
                         <input
                           type="text"
                           value={tem.entreprise}
                           onChange={(e) => handleChange(tem.id, 'entreprise', e.target.value)}
                           placeholder="Ex : GUICOPRES"
-                          className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
+                          className={inputClass}
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Message / Avis</label>
+                      <label className={labelClass}>Message / Avis</label>
                       <textarea
                         rows={3}
                         value={tem.message}
                         onChange={(e) => handleChange(tem.id, 'message', e.target.value)}
                         placeholder="Ex : Une collaboration exceptionnelle, l'expertise de MACOF a été déterminante…"
-                        className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors resize-none"
+                        className={`${inputClass} resize-none`}
                       />
                     </div>
                   </div>
 
                   {/* Actions */}
                   <div className="flex-shrink-0 flex items-start justify-end gap-2">
-                    <button
-                      type="button"
+                    <Pill
+                      tone={tem.active ? 'emerald' : 'slate'}
+                      label={tem.active ? 'Actif' : 'Inactif'}
                       onClick={() => toggleActive(tem.id)}
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                        tem.active
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                          : 'bg-slate-500/10 text-slate-400 border-slate-500/20'
-                      }`}
                       title="Activer ou désactiver ce témoignage"
-                    >
-                      {tem.active ? 'Actif' : 'Inactif'}
-                    </button>
+                    />
                     <button
                       onClick={() => handleRemoveTemoignage(tem.id)}
-                      className="text-slate-500 hover:text-red-400 p-2 rounded-lg hover:bg-red-500/10 transition-colors"
+                      className="rounded-lg p-2 text-slate-400 transition-colors duration-150 hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
                       title="Supprimer ce témoignage"
                     >
                       <Trash2 className="h-5 w-5" />

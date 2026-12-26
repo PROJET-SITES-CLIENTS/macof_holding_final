@@ -101,7 +101,7 @@ export default function Domaines() {
     <div ref={containerRef} className="bg-white">
         
         {/* Header Institutionnel */}
-        <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden bg-gray-900">
+        <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-night">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-black/60 z-10" />
             <img
@@ -111,7 +111,7 @@ export default function Domaines() {
             />
           </div>
           <div className="relative z-20 text-center px-6 max-w-4xl mt-20">
-            <p className="text-red-500 text-xs uppercase tracking-[0.4em] font-sans mb-6 font-semibold">Portefeuille du Groupe</p>
+            <p className="eyebrow text-red-500 font-sans mb-6">Portefeuille du Groupe</p>
             <h1 className="text-5xl md:text-7xl font-serif text-white mb-8 font-light">
               Nos Domaines <br/><span className="text-red-500 italic">d'Intervention</span>
             </h1>
@@ -123,7 +123,7 @@ export default function Domaines() {
 
         {/* Grille Dynamique / Liste Détaillée */}
         <section className="py-32 bg-white">
-          <div className="max-w-[90rem] mx-auto px-6 lg:px-12 space-y-32">
+          <div className="container-x space-y-32">
             {domaines.map((domaine, index) => {
               const isEven = index % 2 === 0;
               return (
@@ -136,20 +136,20 @@ export default function Domaines() {
                       <img 
                         src={domaine.img} 
                         alt={domaine.title} 
-                        className="w-full h-full object-cover transform scale-100 group-hover:scale-110 transition-transform duration-[2s] ease-out" 
+                        className="img-tone w-full h-full object-cover" 
                         onError={(e) => { e.currentTarget.src = ('fallbackImg' in domaine ? domaine.fallbackImg : '') || DEFAULT_FALLBACK_IMAGE; }}
                       />
                     </div>
                   </div>
 
                   {/* Text Block */}
-                  <div className="text-content w-full lg:w-[45%] relative z-20">
+                  <div className="text-content w-full lg:w-[45%] relative z-20 overflow-hidden">
                     <div className="absolute -top-16 -left-8 text-[10rem] font-serif font-black text-gray-100 select-none pointer-events-none leading-none z-0">
                       {domaine.id}
                     </div>
                     
                     <div className="relative z-10">
-                      <span className="text-xs font-sans tracking-[0.3em] text-red-600 uppercase mb-4 block font-semibold flex items-center gap-3">
+                      <span className="eyebrow font-sans text-red-600 mb-4 block flex items-center gap-3">
                         <span className="w-8 h-[2px] bg-red-600"></span>
                         {domaine.subtitle}
                       </span>

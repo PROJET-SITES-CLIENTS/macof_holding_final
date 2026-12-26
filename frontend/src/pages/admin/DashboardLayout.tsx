@@ -44,24 +44,45 @@ interface NavItem {
   roles?: ('admin' | 'gestionnaire')[];
 }
 
-// Les entrées marquées roles:['admin'] sont masquées aux gestionnaires
-// (leurs endpoints backend exigent requireRole('admin'))
-const navItems: NavItem[] = [
-  { label: 'Tableau de bord', icon: LayoutDashboard, path: '/admin/dashboard' },
-  { label: 'Demandes', icon: Mail, path: '/admin/demandes' },
-  { label: 'Commandes', icon: ShoppingBag, path: '/admin/commandes' },
-  { label: 'Notifications', icon: Megaphone, path: '/admin/notifications', roles: ['admin'] },
-  { label: 'Produits SEBA', icon: UtensilsCrossed, path: '/admin/menu/produits' },
-  { label: 'Filiales', icon: Building2, path: '/admin/filiales' },
-  { label: 'Galerie', icon: Image, path: '/admin/galerie' },
-  { label: 'Réalisations', icon: Camera, path: '/admin/realisations' },
-  { label: 'Catalogues', icon: FileText, path: '/admin/catalogues' },
-  { label: 'Chiffres & Stats', icon: BarChart3, path: '/admin/stats' },
-  { label: 'Partenaires', icon: Users, path: '/admin/partenaires' },
-  { label: 'Témoignages', icon: MessageSquareQuote, path: '/admin/temoignages' },
-  { label: 'Contenus', icon: FileEdit, path: '/admin/pages' },
-  { label: 'Administrateurs', icon: ShieldCheck, path: '/admin/administrateurs', roles: ['admin'] },
-  { label: 'Paramètres', icon: Settings, path: '/admin/settings', roles: ['admin'] },
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+// Navigation groupée : chaque item conserve son filtre par rôle
+// (les entrées roles:['admin'] sont masquées aux gestionnaires,
+// leurs endpoints backend exigent requireRole('admin'))
+const navGroups: NavGroup[] = [
+  {
+    label: 'Pilotage',
+    items: [
+      { label: 'Tableau de bord', icon: LayoutDashboard, path: '/admin/dashboard' },
+      { label: 'Demandes', icon: Mail, path: '/admin/demandes' },
+      { label: 'Commandes', icon: ShoppingBag, path: '/admin/commandes' },
+      { label: 'Notifications', icon: Megaphone, path: '/admin/notifications', roles: ['admin'] },
+    ],
+  },
+  {
+    label: 'Contenus',
+    items: [
+      { label: 'Produits SEBA', icon: UtensilsCrossed, path: '/admin/menu/produits' },
+      { label: 'Filiales', icon: Building2, path: '/admin/filiales' },
+      { label: 'Galerie', icon: Image, path: '/admin/galerie' },
+      { label: 'Réalisations', icon: Camera, path: '/admin/realisations' },
+      { label: 'Catalogues', icon: FileText, path: '/admin/catalogues' },
+      { label: 'Chiffres & Stats', icon: BarChart3, path: '/admin/stats' },
+      { label: 'Partenaires', icon: Users, path: '/admin/partenaires' },
+      { label: 'Témoignages', icon: MessageSquareQuote, path: '/admin/temoignages' },
+    ],
+  },
+  {
+    label: 'Système',
+    items: [
+      { label: 'Contenus', icon: FileEdit, path: '/admin/pages' },
+      { label: 'Administrateurs', icon: ShieldCheck, path: '/admin/administrateurs', roles: ['admin'] },
+      { label: 'Paramètres', icon: Settings, path: '/admin/settings', roles: ['admin'] },
+    ],
+  },
 ];
 
 const pageTitles: Record<string, string> = {
@@ -186,7 +207,7 @@ export default function DashboardLayout() {
       setShowProfileModal(false);
     } catch (error) {
       console.error('Erreur photo profil:', error);
-      alert('Impossible de mettre à jour la photo de profil.');
+      toast.error('Impossible de mettre à jour la photo de profil.');
     } finally {
       setProfileSaving(false);
     }
@@ -224,32 +245,48 @@ export default function DashboardLayout() {
           </button>
         </div>
 
-        {/* Navigation — filtrée selon le rôle (les entrées admin-only sont
+        {/* Navigation groupée — filtrée selon le rôle (les entrées admin-only sont
             masquées aux gestionnaires pour éviter les « Accès refusé ») */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-track]:bg-transparent">
-          {navItems
-            .filter((item) => !item.roles || item.roles.includes((adminUser.role || 'admin') as 'admin' | 'gestionnaire'))
-            .map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            const badgeCount = badgeMap[item.path] || 0;
+        <nav className="flex-1 overflow-y-auto px-3 py-5 scroll-thin">
+          {navGroups.map((group, groupIndex) => {
+            const visibleItems = group.items.filter(
+              (item) =>
+                !item.roles ||
+                item.roles.includes((adminUser.role || 'admin') as 'admin' | 'gestionnaire')
+            );
+            if (visibleItems.length === 0) return null;
             return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 ${
-                  isActive ? activeItemClasses : idleItemClasses
-                }`}
-              >
-                <Icon
-                  className={`h-[18px] w-[18px] flex-shrink-0 ${
-                    isActive ? 'text-[#cda434]' : 'text-slate-500'
-                  }`}
-                />
-                <span className="flex-1">{item.label}</span>
-                <CountBadge count={badgeCount} />
-              </Link>
+              <div key={group.label}>
+                {groupIndex > 0 && <div className="h-px bg-white/[0.04] my-2" />}
+                <p className="px-4 pb-1 pt-4 text-[10px] uppercase tracking-[0.2em] text-slate-600">
+                  {group.label}
+                </p>
+                <div className="space-y-1.5">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = location.pathname === item.path;
+                    const badgeCount = badgeMap[item.path] || 0;
+                    return (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 ${
+                          isActive ? activeItemClasses : idleItemClasses
+                        }`}
+                      >
+                        <Icon
+                          className={`h-[18px] w-[18px] flex-shrink-0 ${
+                            isActive ? 'text-[#cda434]' : 'text-slate-500'
+                          }`}
+                        />
+                        <span className="flex-1">{item.label}</span>
+                        <CountBadge count={badgeCount} />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </nav>
@@ -275,7 +312,7 @@ export default function DashboardLayout() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-slate-200">{adminName}</p>
-              <p className="text-[11px] uppercase tracking-wider text-slate-500">{adminRoleLabel}</p>
+              <p className="text-[11px] uppercase tracking-wider text-slate-400">{adminRoleLabel}</p>
             </div>
           </div>
           <button
@@ -300,15 +337,19 @@ export default function DashboardLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <div>
-              <p className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[#cda434]/80 sm:block">
+              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-[#cda434]/80 sm:block">
                 Administration
               </p>
-              <h1 className="text-lg font-semibold text-slate-100">{currentPageTitle}</h1>
+              <h1 className="max-w-[50vw] truncate text-sm font-medium text-slate-300">
+                {currentPageTitle}
+              </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
-            <VoiceChatbot />
+            <div className="hidden sm:block">
+              <VoiceChatbot />
+            </div>
             <div className="hidden h-8 w-px bg-white/10 sm:block" />
             <div className="flex items-center gap-3">
               <button
@@ -350,8 +391,13 @@ export default function DashboardLayout() {
 
       {/* Modale de déconnexion */}
       {showLogoutModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-slate-900/90 p-7 shadow-2xl shadow-black/50 backdrop-blur-xl">
+        <div className="modal-enter fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirmer la déconnexion"
+            className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-slate-900/90 p-7 shadow-2xl shadow-black/50 backdrop-blur-xl"
+          >
             <div className="mb-5 flex items-center gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-500/10 ring-1 ring-red-500/20">
                 <LogOut className="h-5 w-5 text-red-400" />
@@ -383,10 +429,13 @@ export default function DashboardLayout() {
       {/* Modale photo de profil */}
       {showProfileModal && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="modal-enter fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           onClick={() => setShowProfileModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Photo de profil"
             className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl"
             onClick={(event) => event.stopPropagation()}
           >
@@ -399,7 +448,7 @@ export default function DashboardLayout() {
               >
                 <CloseIcon className="h-5 w-5" />
               </button>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#cda434]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#cda434]">
                 Espace administrateur
               </p>
               <h2 className="mt-2 text-2xl font-semibold text-white">Photo de profil</h2>

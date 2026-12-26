@@ -5,8 +5,6 @@ import {
   ImageIcon,
   FileText,
   FileCode,
-  CheckCircle,
-  AlertCircle,
   Home,
   Info,
   Building2,
@@ -20,8 +18,13 @@ import {
   X,
   Sparkles,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { api } from '../../lib/api';
 import { AdminPage } from '../../components/ui/AdminPage';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Pill } from '../../components/ui/Pill';
+import { inputClass } from '../../components/ui/AdminInput';
+import { cn } from '../../lib/utils';
 
 interface PageSection {
   key: string;
@@ -81,7 +84,6 @@ export default function PagesEditor() {
   const [pageData, setPageData] = useState<PageData | null>(null);
   const [loading, setLoading] = useState(false);
   const [savingKey, setSavingKey] = useState<string | null>(null);
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [sectionSearch, setSectionSearch] = useState('');
 
   const imageInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -96,13 +98,6 @@ export default function PagesEditor() {
       previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
-
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => setNotification(null), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
 
   const fetchPage = useCallback(async (slug: string, silent = false) => {
     if (!silent) setLoading(true);
@@ -162,7 +157,7 @@ export default function PagesEditor() {
         try {
           JSON.parse(section.value);
         } catch {
-          setNotification({ type: 'error', message: `Format JSON invalide dans "${toReadableLabel(key)}".` });
+          toast.error(`Format JSON invalide dans "${toReadableLabel(key)}".`);
           setSavingKey(null);
           return;
         }
@@ -201,11 +196,11 @@ export default function PagesEditor() {
         originalValuesRef.current[key] = value;
       }
 
-      setNotification({ type: 'success', message: `Section "${toReadableLabel(key)}" sauvegardée.` });
+      toast.success('Modifications enregistrées');
     } catch (err: any) {
       console.error('Erreur sauvegarde:', err);
       const msg = err.response?.data?.message || `Erreur lors de la sauvegarde.`;
-      setNotification({ type: 'error', message: msg });
+      toast.error(msg);
     } finally {
       setSavingKey(null);
     }
@@ -266,7 +261,7 @@ export default function PagesEditor() {
             type="text"
             value={section.value || ''}
             onChange={(e) => updateSectionValue(section.key, e.target.value)}
-            className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+            className={inputClass}
           />
         );
       case 'html':
@@ -277,7 +272,7 @@ export default function PagesEditor() {
               value={section.value || ''}
               onChange={(e) => updateSectionValue(section.key, e.target.value)}
               rows={6}
-              className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all font-mono resize-y"
+              className={cn(inputClass, 'font-mono resize-y')}
             />
           </div>
         );
@@ -288,7 +283,7 @@ export default function PagesEditor() {
               {section.image_url ? (
                 <img src={section.image_url} alt={section.key} className="w-full h-full object-cover" />
               ) : (
-                <div className="text-slate-600 flex flex-col items-center gap-2 text-xs">
+                <div className="text-slate-500 flex flex-col items-center gap-2 text-xs">
                   <ImageIcon className="h-8 w-8" />
                   Aucune image
                 </div>
@@ -307,7 +302,7 @@ export default function PagesEditor() {
                   e.target.value = '';
                 }
               }}
-              className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] file:cursor-pointer transition-all cursor-pointer"
+              className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] file:cursor-pointer transition-all cursor-pointer"
             />
           </div>
         );
@@ -323,9 +318,12 @@ export default function PagesEditor() {
               value={section.value || ''}
               onChange={(e) => updateSectionValue(section.key, e.target.value)}
               rows={6}
-              className={`w-full bg-slate-900/60 border ${
-                valid ? 'border-white/10 focus:border-[#cda434]/50' : 'border-red-500 focus:border-red-400'
-              } rounded-xl px-4 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#cda434]/20 transition-colors font-mono resize-y`}
+              className={cn(
+                'font-mono text-xs resize-y',
+                valid
+                  ? inputClass
+                  : 'w-full rounded-xl border border-red-500 bg-slate-900/60 px-4 py-2.5 text-sm text-slate-200 focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-500/30 transition'
+              )}
             />
           </div>
         );
@@ -406,7 +404,7 @@ export default function PagesEditor() {
                   value={sectionSearch}
                   onChange={(e) => setSectionSearch(e.target.value)}
                   placeholder="Rechercher une section…"
-                  className="bg-slate-900/60 border border-white/10 rounded-xl pl-9 pr-8 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all w-56"
+                  className={cn(inputClass, 'w-56 pl-9 pr-8')}
                 />
                 {sectionSearch && (
                   <button
@@ -424,7 +422,7 @@ export default function PagesEditor() {
                 e.preventDefault();
                 fetchPage(selectedPage);
               }}
-              className="text-slate-400 hover:text-[#e0b83d] hover:bg-[#cda434]/10 transition-all p-2 rounded-lg flex-shrink-0"
+              className="rounded-lg p-2 text-slate-400 transition-colors duration-150 hover:bg-white/10 hover:text-[#e0b83d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cda434]/40 flex-shrink-0"
               title="Rafraîchir"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -438,18 +436,18 @@ export default function PagesEditor() {
             <RefreshCw className="h-8 w-8 text-[#cda434] animate-spin" />
           </div>
         ) : !pageData?.sections || pageData.sections.length === 0 ? (
-          <div className="text-center py-16 text-slate-500 bg-slate-900/60 border border-white/[0.06] rounded-2xl">
-            <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white/[0.04] mb-4">
-              <FileText className="h-6 w-6 text-slate-500" />
-            </div>
-            <p className="text-slate-300 font-medium">Aucune section disponible pour cette page.</p>
+          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl px-6 py-16">
+            <EmptyState
+              icon={FileText}
+              title="Aucune section disponible pour cette page."
+            />
           </div>
         ) : filteredSections.length === 0 ? (
-          <div className="text-center py-16 text-slate-500 bg-slate-900/60 border border-white/[0.06] rounded-2xl">
-            <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white/[0.04] mb-4">
-              <Search className="h-6 w-6 text-slate-500" />
-            </div>
-            <p className="text-slate-300 font-medium">Aucune section ne correspond à « {sectionSearch} ».</p>
+          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl px-6 py-16">
+            <EmptyState
+              icon={Search}
+              title={`Aucune section ne correspond à « ${sectionSearch} ».`}
+            />
           </div>
         ) : (
           <div className="space-y-8">
@@ -458,7 +456,7 @@ export default function PagesEditor() {
                 <div className="flex items-center gap-2.5 mb-4">
                   <group.icon className="h-4 w-4 text-[#cda434]" />
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{group.label}</h3>
-                  <span className="text-xs text-slate-600">— {group.hint}</span>
+                  <span className="text-xs text-slate-500">— {group.hint}</span>
                 </div>
 
                 <div className={group.key === 'media' ? 'grid grid-cols-1 md:grid-cols-2 gap-5' : 'space-y-5'}>
@@ -474,13 +472,14 @@ export default function PagesEditor() {
                         <div className="flex items-center justify-between px-5 py-4 bg-white/[0.03] border-b border-white/[0.06]">
                           <div className="flex items-center gap-2 min-w-0">
                             <h4 className="text-sm font-medium text-slate-200 truncate">{toReadableLabel(section.key)}</h4>
-                            <span className="text-xs bg-[#cda434]/10 text-[#e0b83d] border border-[#cda434]/20 rounded-full px-2 py-0.5 flex-shrink-0">
-                              {typeLabels[section.type] || section.type}
-                            </span>
+                            <Pill
+                              tone="gold"
+                              dot={false}
+                              label={typeLabels[section.type] || section.type}
+                              className="flex-shrink-0"
+                            />
                             {dirty && (
-                              <span className="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full px-2 py-0.5 flex-shrink-0">
-                                Non enregistré
-                              </span>
+                              <Pill tone="amber" dot={false} label="Non enregistré" className="flex-shrink-0" />
                             )}
                           </div>
                           {section.type !== 'image' && (
@@ -517,24 +516,6 @@ export default function PagesEditor() {
           </div>
         )}
       </div>
-
-      {/* Notification flottante — ne pousse plus le contenu de la page */}
-      {notification && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl border text-sm shadow-2xl backdrop-blur-xl ${
-            notification.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-              : 'bg-red-500/10 border-red-500/30 text-red-400'
-          }`}
-        >
-          {notification.type === 'success' ? (
-            <CheckCircle className="h-4 w-4 flex-shrink-0" />
-          ) : (
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-          )}
-          {notification.message}
-        </div>
-      )}
     </AdminPage>
   );
 }

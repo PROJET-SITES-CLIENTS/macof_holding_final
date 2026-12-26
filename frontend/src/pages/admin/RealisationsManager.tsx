@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Plus,
   Trash2,
-  X,
   Upload,
   RefreshCw,
   Edit2,
@@ -10,8 +9,14 @@ import {
   Award,
   Building2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { AdminPage } from '../../components/ui/AdminPage';
-import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { SectionCard } from '../../components/ui/SectionCard';
+import { inputClass, btnGhost, Field } from '../../components/ui/AdminInput';
+import { cn } from '../../lib/utils';
 import { api } from '../../lib/api';
 import { getImageUrl } from '../../lib/utils';
 import { Link } from 'react-router-dom';
@@ -159,7 +164,7 @@ export default function RealisationsManager() {
       }
 
       if (!finalImageUrl) {
-        alert('Veuillez fournir une image (fichier ou URL).');
+        toast.error('Veuillez fournir une image (fichier ou URL).');
         setUploading(false);
         return;
       }
@@ -193,7 +198,7 @@ export default function RealisationsManager() {
       closeModal();
     } catch (err) {
       console.error('Erreur save item:', err);
-      alert("Erreur lors de l'enregistrement.");
+      toast.error("Erreur lors de l'enregistrement.");
     } finally {
       setUploading(false);
     }
@@ -212,7 +217,7 @@ export default function RealisationsManager() {
       setItemToDelete(null);
     } catch (err) {
       console.error('Erreur suppression:', err);
-      alert("Erreur lors de la suppression.");
+      toast.error("Erreur lors de la suppression.");
     } finally {
       setSaving(false);
     }
@@ -249,20 +254,21 @@ export default function RealisationsManager() {
       </div>
 
       {/* Filter / Filiale Selection */}
-      <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur p-6">
-        <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Sélectionner une filiale</label>
-        <select
-          value={selectedSlug}
-          onChange={(e) => setSelectedSlug(e.target.value)}
-          className="w-full sm:w-72 bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors cursor-pointer"
-        >
-          {filiales.map((f) => (
-            <option key={f.id} value={f.slug}>
-              {f.nom}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SectionCard icon={Building2} title="Sélectionner une filiale">
+        <div className="p-6">
+          <select
+            value={selectedSlug}
+            onChange={(e) => setSelectedSlug(e.target.value)}
+            className={cn(inputClass, 'cursor-pointer sm:w-72')}
+          >
+            {filiales.map((f) => (
+              <option key={f.id} value={f.slug}>
+                {f.nom}
+              </option>
+            ))}
+          </select>
+        </div>
+      </SectionCard>
 
       {/* Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -283,14 +289,14 @@ export default function RealisationsManager() {
                 <button
                   onClick={() => openEditModal(r)}
                   title="Modifier"
-                  className="bg-slate-900/80 hover:bg-slate-900 text-[#e0b83d] p-2 rounded-lg transition-colors backdrop-blur-sm"
+                  className="rounded-lg bg-slate-900/80 p-2 text-[#e0b83d] backdrop-blur-sm transition-colors hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cda434]/40"
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(r.id)}
                   title="Supprimer"
-                  className="bg-red-500/90 hover:bg-red-500 text-white p-2 rounded-lg transition-colors backdrop-blur-sm"
+                  className="rounded-lg bg-red-500/90 p-2 text-white transition-colors hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
                   disabled={saving}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -306,134 +312,115 @@ export default function RealisationsManager() {
           </div>
         ))}
         {realisations.length === 0 && (
-          <div className="col-span-full bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur px-6 py-16 flex flex-col items-center text-center">
-            <div className="h-14 w-14 rounded-full bg-white/[0.04] flex items-center justify-center mb-4">
-              <ImageIcon className="h-6 w-6 text-slate-500" />
-            </div>
-            <p className="text-sm font-medium text-slate-300">Aucune réalisation pour cette filiale</p>
-            <p className="text-sm text-slate-500 mt-1">Ajoutez une réalisation ou sélectionnez une autre filiale.</p>
+          <div className="col-span-full bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur px-6 py-16">
+            <EmptyState
+              icon={ImageIcon}
+              title="Aucune réalisation pour cette filiale"
+              hint="Ajoutez une réalisation ou sélectionnez une autre filiale."
+            />
           </div>
         )}
       </div>
 
       {/* Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-        >
-          <div
-            className="bg-[#0e1626] border border-white/[0.08] rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
-              <h3 className="text-lg font-semibold text-slate-100 flex items-center gap-2.5">
-                <Building2 className="h-5 w-5 text-[#cda434]" />
-                {editId ? 'Modifier la réalisation' : 'Ajouter une réalisation'}
-              </h3>
-              <button onClick={closeModal} className="text-slate-400 hover:text-white hover:bg-white/10 rounded-lg p-2 transition-colors">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+      <Modal
+        open={modalOpen}
+        onClose={closeModal}
+        title={editId ? 'Modifier la réalisation' : 'Ajouter une réalisation'}
+        icon={Building2}
+        size="lg"
+        footer={
+          <>
+            <button type="button" onClick={closeModal} className={btnGhost}>
+              Annuler
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveItem}
+              disabled={!formTitle || uploading}
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-sm transition-all duration-300 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+            >
+              {uploading ? (
+                <RefreshCw className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              {uploading ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-5">
+          <Field label="Titre" required>
+            <input
+              type="text"
+              value={formTitle}
+              onChange={(e) => setFormTitle(e.target.value)}
+              className={inputClass}
+              required
+            />
+          </Field>
 
-            <div className="px-6 py-6 space-y-5">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Titre *</label>
-                <input
-                  type="text"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
-                  required
-                />
-              </div>
+          <Field label="Description courte">
+            <textarea
+              value={formDesc}
+              onChange={(e) => setFormDesc(e.target.value)}
+              rows={3}
+              className={cn(inputClass, 'resize-none')}
+            />
+          </Field>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Description courte</label>
-                <textarea
-                  value={formDesc}
-                  onChange={(e) => setFormDesc(e.target.value)}
-                  rows={3}
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors resize-none"
-                />
-              </div>
+          <Field label="URL de l'image (optionnel)">
+            <input
+              type="text"
+              value={formImageUrl}
+              onChange={(e) => {
+                setFormImageUrl(e.target.value);
+                if (e.target.value) {
+                  setPreviewUrl(e.target.value);
+                  setFormFile(null);
+                }
+              }}
+              placeholder="https://…"
+              className={inputClass}
+            />
+          </Field>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">URL de l'image (optionnel)</label>
-                <input
-                  type="text"
-                  value={formImageUrl}
-                  onChange={(e) => {
-                    setFormImageUrl(e.target.value);
-                    if (e.target.value) {
-                      setPreviewUrl(e.target.value);
-                      setFormFile(null);
-                    }
-                  }}
-                  placeholder="https://…"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
-                />
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="h-px flex-1 bg-white/[0.06]" />
-                <span className="text-[11px] font-medium uppercase tracking-widest text-slate-500">ou</span>
-                <span className="h-px flex-1 bg-white/[0.06]" />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Téléverser une image</label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] transition-colors cursor-pointer"
-                />
-                {previewUrl && (
-                  <div className="mt-3 rounded-xl overflow-hidden border border-white/10 bg-slate-900">
-                    <img
-                      src={getImageUrl(previewUrl)}
-                      alt="Aperçu"
-                      className="w-full h-48 object-contain"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 px-6 py-4 border-t border-white/[0.06]">
-              <button
-                onClick={closeModal}
-                className="bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-xl px-5 py-2.5 text-sm text-slate-300 transition-colors"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={handleSaveItem}
-                disabled={!formTitle || uploading}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-sm transition-all duration-300 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
-              >
-                {uploading ? (
-                  <RefreshCw className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Upload className="h-4 w-4" />
-                )}
-                {uploading ? 'Enregistrement…' : 'Enregistrer'}
-              </button>
-            </div>
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-white/[0.06]" />
+            <span className="text-[11px] font-medium uppercase tracking-widest text-slate-500">ou</span>
+            <span className="h-px flex-1 bg-white/[0.06]" />
           </div>
+
+          <Field label="Téléverser une image">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] transition-colors cursor-pointer"
+            />
+            {previewUrl && (
+              <div className="mt-3 rounded-xl overflow-hidden border border-white/10 bg-slate-900">
+                <img
+                  src={getImageUrl(previewUrl)}
+                  alt="Aperçu"
+                  className="w-full h-48 object-contain"
+                />
+              </div>
+            )}
+          </Field>
         </div>
-      )}
+      </Modal>
 
       {/* Confirmation de suppression */}
-      <ConfirmModal
+      <ConfirmDialog
         isOpen={itemToDelete !== null}
         title="Supprimer la réalisation"
         message="Êtes-vous sûr de vouloir supprimer cette réalisation ? Cette action est irréversible."
         confirmText="Supprimer"
+        isDangerous
+        isLoading={saving}
         onConfirm={confirmDelete}
         onCancel={() => setItemToDelete(null)}
       />

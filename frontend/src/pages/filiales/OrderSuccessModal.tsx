@@ -24,12 +24,12 @@ export function OrderSuccessModal({ isOpen, onClose, reference }: OrderSuccessMo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      className="modal-enter fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Confirmation de commande"
     >
-      <div className="relative w-full max-w-md bg-[#121212] border border-white/10 rounded-2xl p-6 md:p-8 text-white shadow-2xl text-center">
+      <div className="relative w-full max-w-md bg-night-surface border border-white/10 rounded-2xl p-6 md:p-8 text-white shadow-2xl text-center">
         {/* Bouton fermeture */}
         <button
           onClick={onClose}
@@ -39,11 +39,11 @@ export function OrderSuccessModal({ isOpen, onClose, reference }: OrderSuccessMo
           <X size={20} />
         </button>
 
-        {/* Animation Icône */}
+        {/* Icône (statique, sans animation) */}
         <div className="relative mx-auto w-20 h-20 mb-6 flex items-center justify-center">
-          <div className="absolute inset-0 bg-red-500/20 rounded-full animate-ping" />
+          <div className="absolute inset-0 bg-red-500/20 rounded-full" />
           <div className="relative bg-gradient-to-tr from-red-600 to-red-500 rounded-full w-full h-full flex items-center justify-center text-white shadow-lg">
-            <Truck size={36} className="animate-bounce" />
+            <Truck size={36} />
           </div>
         </div>
 
@@ -54,7 +54,7 @@ export function OrderSuccessModal({ isOpen, onClose, reference }: OrderSuccessMo
         </div>
 
         <h3 className="text-2xl font-serif text-white mb-2">
-          Livraison en cours !
+          Commande confirmée !
         </h3>
 
         <p className="text-sm text-white/70 mb-4">
@@ -62,7 +62,7 @@ export function OrderSuccessModal({ isOpen, onClose, reference }: OrderSuccessMo
           <span className="font-mono text-red-400 font-bold">
             #{reference || "enregistrée"}
           </span>{" "}
-          a été transmise à notre équipe. Notre livreur est en route.
+          a été transmise à notre équipe. Votre commande est en préparation.
         </p>
 
         <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-left mb-6 space-y-2 text-xs text-white/60">

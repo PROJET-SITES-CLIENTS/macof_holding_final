@@ -76,13 +76,23 @@ export default function PublicMenu() {
 
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const paginatedProducts = filteredProducts.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE, 
+    (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
 
+  // Fenêtre de pagination bornée : ±2 autour de la page courante (max 5 numéros + ellipsis)
+  const pageWindow: (number | '…')[] = [];
+  const windowStart = Math.max(1, currentPage - 2);
+  const windowEnd = Math.min(totalPages, currentPage + 2);
+  if (windowStart > 1) pageWindow.push(1);
+  if (windowStart > 2) pageWindow.push('…');
+  for (let i = windowStart; i <= windowEnd; i++) pageWindow.push(i);
+  if (windowEnd < totalPages - 1) pageWindow.push('…');
+  if (windowEnd < totalPages) pageWindow.push(totalPages);
+
   if (loading) {
     return (
-      <div className="w-full h-96 flex items-center justify-center bg-[#0a0a0a]">
+      <div className="w-full h-96 flex items-center justify-center bg-night">
         <div className="w-12 h-12 border-4 border-white/10 border-t-white rounded-full animate-spin"></div>
       </div>
     );
@@ -134,7 +144,7 @@ export default function PublicMenu() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`px-5 py-2.5 rounded-full text-sm font-sans tracking-wide transition-all duration-300 border ${
                   activeCategory === cat.id
-                    ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.2)]'
+                    ? 'bg-gold text-gold-ink border-transparent'
                     : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10 hover:border-white/30'
                 }`}
               >
@@ -158,7 +168,7 @@ export default function PublicMenu() {
               placeholder="Rechercher un plat..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-full py-2.5 pl-11 pr-4 text-sm text-white placeholder-white/40 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-colors"
+              className="w-full bg-white/5 border border-white/10 rounded-full py-2.5 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-colors"
             />
           </motion.div>
         </div>
@@ -272,19 +282,28 @@ export default function PublicMenu() {
             </button>
             
             <div className="flex gap-2">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentPage(i + 1)}
-                  className={`w-8 h-8 rounded-full text-sm font-sans flex items-center justify-center transition-colors ${
-                    currentPage === i + 1
-                      ? 'bg-white text-black'
-                      : 'border border-white/10 text-white/60 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
+              {pageWindow.map((p, i) =>
+                p === '…' ? (
+                  <span
+                    key={`ellipsis-${i}`}
+                    className="h-11 w-11 flex items-center justify-center text-white/50 font-sans select-none"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={p}
+                    onClick={() => setCurrentPage(p)}
+                    className={`h-11 w-11 rounded-full text-sm font-sans flex items-center justify-center transition-colors ${
+                      currentPage === p
+                        ? 'bg-white text-black'
+                        : 'border border-white/10 text-white/60 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                )
+              )}
             </div>
 
             <button

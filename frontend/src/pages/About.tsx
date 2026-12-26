@@ -119,7 +119,7 @@ export default function About() {
     <div ref={containerRef} className="bg-white">
         
         {/* SECTION 1: HERO NARRATIF */}
-        <section className="about-hero relative min-h-[70vh] flex items-center justify-center overflow-hidden bg-black">
+        <section className="about-hero relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-black">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-black/60 z-10" />
             <img 
@@ -129,8 +129,8 @@ export default function About() {
             />
           </div>
           <div className="relative z-20 text-center px-6 max-w-4xl mt-20 reveal-up">
-            <p className="text-red-500 text-xs uppercase tracking-[0.4em] font-sans mb-6 font-semibold">À propos du groupe</p>
-            <h1 className="text-5xl md:text-7xl font-serif text-white mb-8 leading-tight" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.hero_title) }} />
+            <p className="eyebrow text-red-500 font-sans mb-6">À propos du groupe</p>
+            <h1 className="text-5xl md:text-7xl font-serif text-white mb-8 leading-[1.1]" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.hero_title) }} />
             <p className="text-lg md:text-xl text-gray-300 font-light font-sans max-w-3xl mx-auto leading-relaxed border-t border-white/20 pt-8">
               {content.hero_desc}
             </p>
@@ -147,7 +147,7 @@ export default function About() {
                   <Compass size={120} strokeWidth={1} />
                 </div>
                 <div className="relative z-10">
-                  <h3 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-6 font-semibold flex items-center gap-3">
+                  <h3 className="eyebrow font-sans text-[#b8142b] mb-6 flex items-center gap-3">
                     <span className="w-8 h-px bg-red-600"></span>
                     Notre Vision
                   </h3>
@@ -163,7 +163,7 @@ export default function About() {
                   <Target size={120} strokeWidth={1} />
                 </div>
                 <div className="relative z-10">
-                  <h3 className="text-sm font-sans tracking-[0.3em] text-blue-300 uppercase mb-6 font-semibold flex items-center gap-3">
+                  <h3 className="eyebrow font-sans text-blue-300 mb-6 flex items-center gap-3">
                     <span className="w-8 h-px bg-blue-300"></span>
                     Notre Mission
                   </h3>
@@ -180,7 +180,7 @@ export default function About() {
         <section className="py-32 bg-gray-50 border-y border-gray-200 overflow-hidden">
           <div className="max-w-4xl mx-auto px-6 lg:px-12">
             <div className="text-center mb-24 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Parcours</h2>
+              <h2 className="eyebrow font-sans text-red-600 mb-4">Parcours</h2>
               <h3 className="text-4xl md:text-5xl font-serif text-gray-900">Une croissance <span className="italic text-gray-500">maîtrisée</span></h3>
             </div>
             
@@ -212,7 +212,7 @@ export default function About() {
         <section className="py-32 bg-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
             <div className="text-center mb-20 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">ADN du groupe</h2>
+              <h2 className="eyebrow font-sans text-red-600 mb-4">ADN du groupe</h2>
               <h3 className="text-4xl md:text-5xl font-serif text-gray-900">Nos Valeurs <span className="italic text-gray-500">Fondamentales</span></h3>
             </div>
 

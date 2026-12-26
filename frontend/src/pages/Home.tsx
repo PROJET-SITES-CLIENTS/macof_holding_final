@@ -275,12 +275,12 @@ export default function Home() {
           
           <div className="relative z-20 px-6 w-full max-w-7xl mx-auto pt-20">
             <div className="max-w-4xl">
-              <p className="hero-title text-red-600 text-sm tracking-[0.4em] uppercase font-sans mb-6 font-semibold flex items-center gap-4">
+              <p className="hero-title eyebrow text-red-500 font-sans mb-6 flex items-center gap-4">
                 <span className="w-12 h-[2px] bg-red-600" />
                 {content.hero_title_small}
               </p>
               <h1 
-                className="hero-title text-5xl md:text-7xl lg:text-[6rem] font-serif text-white tracking-tight leading-[1.1] mb-8" 
+                className="hero-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-white tracking-tight leading-[1.1] mb-8" 
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.hero_title_main) }} 
               />
               <p className="hero-desc text-base md:text-xl text-gray-300 font-sans font-light leading-relaxed mb-12 max-w-2xl border-l-2 border-white/20 pl-6">
@@ -303,11 +303,11 @@ export default function Home() {
         </section>
 
         {/* SECTION 2: INTRODUCTION ASYMÉTRIQUE */}
-        <section className="py-24 bg-white relative z-30">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12">
+        <section className="section-pad bg-white relative z-30">
+          <div className="container-x">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <div className="reveal-up">
-                <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-6 font-semibold">
+                <h2 className="eyebrow font-sans text-red-600 mb-6">
                   {content.vision_title_small}
                 </h2>
                 <h3 className="text-3xl md:text-5xl font-serif text-gray-900 leading-tight mb-8">
@@ -343,11 +343,11 @@ export default function Home() {
         </section>
 
         {/* SECTION 3: NOS FILIALES */}
-        <section className="py-32 px-6 lg:px-12 bg-gray-50 border-t border-gray-200">
-          <div className="max-w-[100rem] mx-auto">
+        <section className="section-pad bg-gray-50 border-t border-gray-200">
+          <div className="container-x">
             <div className="flex flex-col md:flex-row justify-between items-end mb-16 reveal-up">
               <div>
-                <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Nos Filiales</h2>
+                <h2 className="eyebrow font-sans text-red-600 mb-4">Nos Filiales</h2>
                 <h3 className="text-4xl md:text-5xl font-serif text-gray-900">Nos 6 Piliers <span className="text-red-600 italic">d'Excellence</span></h3>
               </div>
               <Link to="/domaines" className="text-sm font-sans tracking-widest text-gray-500 hover:text-black uppercase flex items-center gap-2 mt-6 md:mt-0">
@@ -366,14 +366,14 @@ export default function Home() {
                     <img 
                       src={getImageUrl(item.img)} 
                       alt={item.title} 
-                      className="w-full h-full object-cover transform scale-100 group-hover:scale-110 transition-transform duration-[1.5s] ease-out filter grayscale-[20%] group-hover:grayscale-0"
+                      className="img-tone w-full h-full object-cover"
                       onError={(e) => { e.currentTarget.src = item.fallbackImg || DEFAULT_FALLBACK_IMAGE; }}
                     />
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent group-hover:from-black/80 transition-colors duration-500" />
                   
                   <div className="absolute bottom-0 left-0 p-8 w-full transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
-                    <p className="text-red-500 text-xs uppercase tracking-[0.2em] font-sans mb-3 font-semibold">
+                    <p className="eyebrow text-red-500 font-sans mb-3">
                       {item.subtitle}
                     </p>
                     <h4 className="text-2xl font-serif text-white font-light group-hover:text-red-100 transition-colors">{item.title}</h4>
@@ -385,17 +385,17 @@ export default function Home() {
         </section>
 
         {/* SECTION 4: CHIFFRES CLÉS ANIMÉS */}
-        <section className="py-24 bg-blue-950 text-white relative overflow-hidden">
+        <section className="section-pad bg-blue-950 text-white relative overflow-hidden">
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.4) 0%, transparent 50%)' }} />
           <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-center divide-x divide-white/10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 text-center">
               {content.stats.map((stat, i) => {
                 const numericMatch = stat.value.match(/\d+/);
                 const number = numericMatch ? numericMatch[0] : stat.value;
                 const suffix = stat.value.replace(number, '');
                 
                 return (
-                  <div key={i} className="reveal-up px-4">
+                  <div key={i} className="reveal-up">
                     <div className="text-5xl md:text-7xl font-serif text-white mb-4 flex items-center justify-center">
                       <span className="stat-number" data-value={number}>0</span>
                       <span className="text-red-500">{suffix}</span>
@@ -409,10 +409,10 @@ export default function Home() {
         </section>
 
         {/* SECTION 5: APERÇU GALERIE */}
-        <section className="py-32 px-6 lg:px-12 bg-white">
-          <div className="max-w-7xl mx-auto">
+        <section className="section-pad bg-white">
+          <div className="container-x">
             <div className="text-center mb-16 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Galerie</h2>
+              <h2 className="eyebrow font-sans text-red-600 mb-4">Galerie</h2>
               <h3 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">Nos Meilleures <span className="italic text-gray-500">Réalisations</span></h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -421,7 +421,7 @@ export default function Home() {
                   <img 
                     src={getImageUrl(item.image)} 
                     alt={item.title} 
-                    className="w-full h-full object-cover transform scale-100 group-hover:scale-105 transition-transform duration-700" 
+                    className="img-tone w-full h-full object-cover" 
                     onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }}
                   />
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-center items-center text-center p-6 backdrop-blur-sm">
@@ -441,14 +441,14 @@ export default function Home() {
 
         {/* SECTION PARTENAIRES (masquée si aucun partenaire publié) */}
         {(content.partenaires || []).length > 0 && (
-        <section className="py-24 bg-gray-50 border-t border-gray-200 overflow-hidden">
+        <section className="section-pad bg-gray-50 border-t border-gray-200 overflow-hidden">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 mb-12 text-center reveal-up">
-            <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold">Nos Partenaires</h2>
+            <h2 className="eyebrow font-sans text-red-600 mb-4">Nos Partenaires</h2>
             <h3 className="text-3xl md:text-4xl font-serif text-gray-900">Ils nous font <span className="italic text-gray-500">confiance</span></h3>
           </div>
 
           <div className="relative flex overflow-hidden group">
-            <div className="animate-marquee flex gap-16 items-center min-w-full">
+            <div className="animate-marquee flex gap-16 items-center min-w-full hover:[animation-play-state:paused]">
               {(content.partenaires || []).map((p, i) => (
                 <div key={i} className="flex-shrink-0 flex flex-col items-center justify-center gap-4">
                   <img
@@ -477,11 +477,11 @@ export default function Home() {
 
         {/* SECTION TÉMOIGNAGES (masquée si aucun témoignage actif) */}
         {(content.temoignages || []).some((t) => t.active !== false) && (
-        <section className="py-24 bg-white relative overflow-hidden">
+        <section className="section-pad bg-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-1/3 h-full bg-slate-50 -skew-x-12 translate-x-20 z-0 hidden lg:block" />
           <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
             <div className="text-center mb-16 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-600 uppercase mb-4 font-semibold flex items-center justify-center gap-3">
+              <h2 className="eyebrow font-sans text-red-600 mb-4 flex items-center justify-center gap-3">
                 <MessageCircle size={18} /> Paroles de Partenaires
               </h2>
               <h3 className="text-4xl md:text-5xl font-serif text-gray-900">L'Excellence <span className="italic text-gray-500">Reconnue</span></h3>
@@ -489,7 +489,7 @@ export default function Home() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
               {(content.temoignages || []).filter((t) => t.active !== false).map((t, i) => (
-                <div key={i} className="reveal-up bg-white border border-gray-100 p-8 shadow-xl relative group hover:-translate-y-2 transition-transform duration-500">
+                <div key={i} className="reveal-up bg-white border border-gray-100 p-8 shadow-xl relative group hover:-translate-y-1 transition-transform duration-300">
                   <div className="absolute top-8 right-8 text-gray-100 group-hover:text-red-50 transition-colors duration-500">
                     <MessageCircle size={64} className="fill-current" />
                   </div>
@@ -518,11 +518,11 @@ export default function Home() {
         )}
 
       {/* SECTION CTA FINAL */}
-        <section className="py-32 bg-red-600 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[url('https://media.istockphoto.com/id/1179885419/photo/four-confident-african-american-male-and-female-professionals-standing-together-in-bright.jpg?s=612x612&w=0&k=20&c=MFHVh3PYGxbqyRC02_ECSwX7ABfMA4ptgGw_eJ7V3w8=')] mix-blend-multiply opacity-20 object-cover" />
+        <section className="section-pad bg-red-600 text-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[url('https://media.istockphoto.com/id/1179885419/photo/four-confident-african-american-male-and-female-professionals-standing-together-in-bright.jpg?s=612x612&w=0&k=20&c=MFHVh3PYGxbqyRC02_ECSwX7ABfMA4ptgGw_eJ7V3w8=')] mix-blend-multiply opacity-20" />
           <div className="relative z-10 max-w-4xl mx-auto px-6">
             <h2 className="text-4xl md:text-6xl font-serif text-white mb-8 font-light">Prêt à construire l'avenir ensemble ?</h2>
-            <p className="text-red-100 mb-12 text-xl font-light">Que vous cherchiez un partenariat B2B stratégique ou des services de très haute qualité, notre groupe est à votre écoute.</p>
+            <p className="text-white mb-12 text-xl font-light">Que vous cherchiez un partenariat B2B stratégique ou des services de très haute qualité, notre groupe est à votre écoute.</p>
             <div className="flex flex-wrap justify-center gap-6">
               <Link to="/contact">
                 <Button variant="luxury" size="lg" className="bg-white text-red-600 hover:bg-gray-100 shadow-xl px-10 py-6 text-lg">Contactez-nous</Button>

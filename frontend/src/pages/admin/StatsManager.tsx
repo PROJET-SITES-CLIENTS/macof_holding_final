@@ -13,6 +13,8 @@ import {
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
 import { AdminPage } from '../../components/ui/AdminPage';
+import { SectionCard } from '../../components/ui/SectionCard';
+import { inputClass, labelClass } from '../../components/ui/AdminInput';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -42,13 +44,6 @@ interface FilialeStats {
   stat_2_value: string;
   stat_2_label: string;
 }
-
-// ─── Champs de saisie premium ─────────────────────────────────────────────────
-
-const inputClass =
-  'w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all';
-
-const labelClass = 'text-xs font-medium uppercase tracking-wider text-slate-500 mb-2 block';
 
 // ─── Slug helper (identique à FilialesManager) ────────────────────────────────
 
@@ -109,7 +104,7 @@ function StatRow({ stat, index, onChange, onDelete }: {
       <button
         type="button"
         onClick={() => onDelete(index)}
-        className="text-red-400 hover:text-red-300 hover:bg-red-500/10 p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+        className="rounded-lg p-2 text-slate-400 opacity-0 transition-colors duration-150 group-hover:opacity-100 hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
         title="Supprimer la statistique"
       >
         <Trash2 className="h-4 w-4" />
@@ -283,7 +278,7 @@ export default function StatsManager() {
             </p>
           </div>
           {saved && (
-            <div className="flex items-center gap-2 text-emerald-400 text-sm font-medium bg-emerald-400/10 px-4 py-2 rounded-xl border border-emerald-400/20">
+            <div className="flex items-center gap-2 text-emerald-400 text-xs font-medium bg-emerald-400/10 px-3 py-2 rounded-xl border border-emerald-500/20">
               <CheckCircle className="h-4 w-4" />
               Sauvegardé avec succès
             </div>
@@ -314,66 +309,63 @@ export default function StatsManager() {
         {/* Onglet : stats globales (accueil) */}
         {activeTab === 'global' && (
           <div className="space-y-6">
-            <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur p-6 lg:p-8">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-slate-100 font-semibold">Chiffres clés — Page d'accueil</h3>
-                  <p className="text-slate-500 text-sm mt-1">
-                    Ces statistiques s'affichent dans la section « Chiffres Clés » de la page d'accueil.
-                  </p>
+            <SectionCard
+              icon={BarChart3}
+              title="Chiffres clés — Page d'accueil"
+              hint="Ces statistiques s'affichent dans la section « Chiffres Clés » de la page d'accueil."
+            >
+              <div className="p-6 lg:p-8">
+                <div className="space-y-4">
+                  {stats.map((stat, i) => (
+                    <StatRow
+                      key={`stat-${i}`}
+                      stat={stat}
+                      index={i}
+                      onChange={handleStatChange}
+                      onDelete={handleDeleteStat}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-white/[0.06]">
+                  <button
+                    type="button"
+                    onClick={handleAddStat}
+                    className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-4 py-2.5 rounded-xl transition-all w-full sm:w-auto justify-center"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Ajouter un chiffre
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveGlobalStats}
+                    disabled={savingId === 'global'}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] hover:opacity-90 disabled:opacity-50 text-slate-900 font-semibold px-6 py-2.5 rounded-xl text-sm transition-all shadow-lg shadow-[#cda434]/10 w-full sm:w-auto justify-center"
+                  >
+                    <span className="relative flex items-center justify-center h-4 w-4">
+                      <Save className={`h-4 w-4 absolute transition-opacity ${savingId === 'global' ? 'opacity-0' : 'opacity-100'}`} />
+                      <RefreshCw className={`h-4 w-4 absolute animate-spin transition-opacity ${savingId === 'global' ? 'opacity-100' : 'opacity-0'}`} />
+                    </span>
+                    {savingId === 'global' ? 'Sauvegarde…' : 'Sauvegarder'}
+                  </button>
                 </div>
               </div>
-
-              <div className="space-y-4">
-                {stats.map((stat, i) => (
-                  <StatRow
-                    key={`stat-${i}`}
-                    stat={stat}
-                    index={i}
-                    onChange={handleStatChange}
-                    onDelete={handleDeleteStat}
-                  />
-                ))}
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-6 border-t border-white/[0.06]">
-                <button
-                  type="button"
-                  onClick={handleAddStat}
-                  className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-4 py-2.5 rounded-xl transition-all w-full sm:w-auto justify-center"
-                >
-                  <Plus className="h-4 w-4" />
-                  Ajouter un chiffre
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSaveGlobalStats}
-                  disabled={savingId === 'global'}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] hover:opacity-90 disabled:opacity-50 text-slate-900 font-semibold px-6 py-2.5 rounded-xl text-sm transition-all shadow-lg shadow-[#cda434]/10 w-full sm:w-auto justify-center"
-                >
-                  <span className="relative flex items-center justify-center h-4 w-4">
-                    <Save className={`h-4 w-4 absolute transition-opacity ${savingId === 'global' ? 'opacity-0' : 'opacity-100'}`} />
-                    <RefreshCw className={`h-4 w-4 absolute animate-spin transition-opacity ${savingId === 'global' ? 'opacity-100' : 'opacity-0'}`} />
-                  </span>
-                  {savingId === 'global' ? 'Sauvegarde…' : 'Sauvegarder'}
-                </button>
-              </div>
-            </div>
+            </SectionCard>
 
             {/* Aperçu */}
-            <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl backdrop-blur p-6 lg:p-8">
-              <h4 className="text-[11px] uppercase tracking-wider text-slate-500 mb-6">
-                Aperçu (rendu sur le site)
-              </h4>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center bg-white rounded-2xl p-8">
-                {stats.map((s, i) => (
-                  <div key={`preview-${i}`}>
-                    <div className="text-4xl font-serif text-[#0A4287] mb-2">{s.value || '—'}</div>
-                    <div className="text-xs font-sans tracking-widest text-[#b8142b] uppercase">{s.label || '—'}</div>
-                  </div>
-                ))}
+            <SectionCard title="Aperçu (rendu sur le site)">
+              <div className="p-6 lg:p-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center bg-white rounded-2xl p-8">
+                  {stats.map((s, i) => (
+                    <div key={`preview-${i}`}>
+                      {/* Couleurs du site public — volontaire */}
+                      <div className="text-4xl font-serif text-[#0A4287] mb-2">{s.value || '—'}</div>
+                      <div className="text-xs font-sans tracking-widest text-[#b8142b] uppercase">{s.label || '—'}</div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </SectionCard>
           </div>
         )}
 

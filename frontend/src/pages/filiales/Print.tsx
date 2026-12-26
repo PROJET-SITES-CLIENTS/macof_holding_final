@@ -4,7 +4,7 @@ import { Input } from '../../components/ui/Input';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useQuery } from '@tanstack/react-query';
-import { MessageCircle, Palette, Printer, Presentation, Megaphone } from 'lucide-react';
+import { MessageCircle, Palette, Printer, Presentation, Megaphone, Loader2 } from 'lucide-react';
 import { mergeContent, getImageUrl, DEFAULT_FALLBACK_IMAGE, parseServices } from '../../lib/utils';
 import { api } from '@/lib/api';
 
@@ -140,7 +140,7 @@ export default function Print() {
     <div ref={containerRef} className="bg-white">
         
         {/* Hero Créatif */}
-        <section className="hero-section relative h-screen flex items-center justify-center overflow-hidden bg-black">
+        <section className="hero-section relative min-h-[85vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden bg-black">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/90 via-black/80 to-red-900/40 z-10 mix-blend-multiply" />
             <img 
@@ -152,9 +152,9 @@ export default function Print() {
           </div>
           <div className="relative z-20 text-center px-4 max-w-5xl mt-20">
             <div className="inline-block px-6 py-2 border border-white/30 rounded-full mb-8 backdrop-blur-sm fade-up">
-              <span className="text-white text-xs uppercase tracking-[0.4em] font-sans font-medium">{content?.hero_subtitle || fallbackContent.hero_subtitle}</span>
+              <span className="eyebrow text-white">{content?.hero_subtitle || fallbackContent.hero_subtitle}</span>
             </div>
-            <h1 className="text-7xl md:text-9xl font-serif text-white mb-8 font-light leading-none fade-up">
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl break-words font-serif text-white mb-8 font-light fade-up">
               Creative <span className="italic font-normal">&</span> Print
             </h1>
             <p className="text-xl md:text-2xl text-white/80 font-light font-sans max-w-2xl mx-auto leading-relaxed fade-up">
@@ -165,10 +165,10 @@ export default function Print() {
 
         {/* 3 Colonnes de Prestations Nettes */}
         <section className="services-section py-32 bg-white relative z-20 -mt-10">
-          <div className="max-w-[90rem] mx-auto px-6 lg:px-12">
+          <div className="container-x">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {services.map((serv: any, i: number) => (
-                <div key={i} className="service-col bg-white border border-gray-100 p-12 shadow-xl hover:-translate-y-4 transition-transform duration-500 group text-center flex flex-col items-center">
+                <div key={i} className="service-col bg-white border border-gray-100 p-12 shadow-xl hover:-translate-y-1 transition-transform duration-300 group text-center flex flex-col items-center">
                   <div className="w-20 h-20 bg-blue-50 text-blue-900 rounded-full flex items-center justify-center mb-8 group-hover:bg-blue-900 group-hover:text-white transition-colors duration-500">
                     {serv.icon ? serv.icon : <Palette size={40} strokeWidth={1} />}
                   </div>
@@ -186,7 +186,7 @@ export default function Print() {
           <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
               <div className="fade-up">
-                <h2 className="text-sm font-sans tracking-[0.3em] text-blue-900 uppercase mb-6 font-semibold flex items-center gap-3">
+                <h2 className="eyebrow text-blue-900 mb-6 flex items-center gap-3">
                   <span className="w-8 h-px bg-blue-900"></span>
                   {content?.vision_title || fallbackContent.vision_title}
                 </h2>
@@ -198,11 +198,11 @@ export default function Print() {
                 <div className="mt-12 grid grid-cols-2 gap-8 border-t border-gray-200 pt-8">
                   <div>
                     <h4 className="text-4xl font-serif text-gray-900 mb-1">{content?.stat_1_value || fallbackContent.stat_1_value || '—'}</h4>
-                    <p className="text-xs text-blue-900 uppercase tracking-widest font-sans font-semibold">{content?.stat_1_label || fallbackContent.stat_1_label || 'Statistique'}</p>
+                    <p className="eyebrow text-blue-900">{content?.stat_1_label || fallbackContent.stat_1_label || 'Statistique'}</p>
                   </div>
                   <div>
                     <h4 className="text-4xl font-serif text-gray-900 mb-1">{content?.stat_2_value || fallbackContent.stat_2_value || '—'}</h4>
-                    <p className="text-xs text-blue-900 uppercase tracking-widest font-sans font-semibold">{content?.stat_2_label || fallbackContent.stat_2_label || 'Statistique'}</p>
+                    <p className="eyebrow text-blue-900">{content?.stat_2_label || fallbackContent.stat_2_label || 'Statistique'}</p>
                   </div>
                 </div>
               </div>
@@ -225,7 +225,7 @@ export default function Print() {
           <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
             <div className="text-center mb-20 fade-up">
                <Megaphone size={48} strokeWidth={1} className="mx-auto mb-6 text-blue-400" />
-               <h2 className="text-sm font-sans tracking-[0.3em] text-blue-400 uppercase mb-4">Focus Spécial</h2>
+               <h2 className="eyebrow text-blue-400 mb-4">Focus Spécial</h2>
                <h3 className="text-4xl md:text-5xl font-serif">L'Organisation <span className="italic">Événementielle Corporate</span></h3>
             </div>
             
@@ -272,27 +272,25 @@ export default function Print() {
           <div className="max-w-[100rem] mx-auto px-6 lg:px-12 fade-up">
             <div className="flex flex-col md:flex-row justify-between items-end border-b border-gray-200 pb-8 mb-16">
               <div>
-                <h2 className="text-sm font-sans tracking-[0.3em] text-blue-900 uppercase mb-4 font-semibold">Nos Créations</h2>
+                <h2 className="eyebrow text-blue-900 mb-4">Nos Créations</h2>
                 <h3 className="text-4xl font-serif text-gray-900">Portfolio & Design</h3>
               </div>
-              {realisations.length === 0 && (
-                <div className="flex gap-4 mt-8 md:mt-0 flex-wrap">
-                  {['Tous', 'Institutionnel', 'Événementiel', 'Identité', 'Impression'].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setFilter(f)}
-                      className={`text-xs uppercase tracking-widest px-4 py-2 transition-colors border ${filter === f ? 'border-blue-900 text-white bg-blue-900' : 'border-gray-200 text-gray-600 hover:border-gray-400'}`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex gap-4 mt-8 md:mt-0 flex-wrap">
+                {['Tous', 'Institutionnel', 'Événementiel', 'Identité', 'Impression'].map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`text-xs uppercase tracking-widest px-4 py-2 transition-colors border ${filter === f ? 'bg-gold text-gold-ink border-transparent' : 'border-gray-200 text-gray-600 hover:border-gray-400'}`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {realisations.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {realisations.map((item: any, idx: number) => (
+                {realisations.filter((r: any) => filter === 'Tous' || r.type_projet === filter).map((item: any, idx: number) => (
                   <div key={idx} className="group relative overflow-hidden aspect-[3/4] bg-gray-100">
                     <img
                       src={getImageUrl(item.image || item.image_path)}
@@ -321,7 +319,7 @@ export default function Print() {
           <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start fade-up">
               <div>
-                <h2 className="text-sm font-sans tracking-[0.3em] text-blue-900 uppercase mb-4 font-semibold">Devis Sur-Mesure</h2>
+                <h2 className="eyebrow text-blue-900 mb-4">Devis Sur-Mesure</h2>
                 <h3 className="text-4xl md:text-5xl font-serif text-gray-900 mb-6">Briefez votre <br/><span className="italic text-gray-500">Projet d'impression.</span></h3>
                 <p className="text-gray-600 font-light max-w-md mb-12">
                   Décrivez-nous les spécifications techniques de votre projet. Nos experts pré-presse vous répondront avec un devis détaillé.
@@ -336,18 +334,18 @@ export default function Print() {
               
               <div>
                 {formStatus === 'success' ? (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
-                    <p className="text-green-800 font-serif text-2xl mb-4">Brief reçu avec succès</p>
-                    <p className="text-green-700 text-sm mb-2">Référence: <span className="font-semibold">{reference}</span></p>
-                    <p className="text-green-600 text-sm mb-6">Notre équipe commerciale analysera votre besoin et vous contactera sous 24h.</p>
+                  <div className="bg-green-500/10 border border-green-500/30 text-green-400 rounded-lg p-8 text-center">
+                    <p className="text-green-400 font-serif text-2xl mb-4">Brief reçu avec succès</p>
+                    <p className="text-white/70 text-sm mb-2">Référence: <span className="text-white font-semibold">{reference}</span></p>
+                    <p className="text-white/60 text-sm mb-6">Notre équipe commerciale analysera votre besoin et vous contactera sous 24h.</p>
                     {whatsappUrl && (
                       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
                          className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded hover:bg-green-700 font-medium">
                         <MessageCircle size={18} /> Discuter via WhatsApp
                       </a>
                     )}
-                    <div className="mt-6 pt-6 border-t border-green-200">
-                      <Button variant="outline" className="text-green-700 border-green-300 hover:bg-green-100 w-full" onClick={() => { setFormStatus('idle'); setReference(''); setWhatsappUrl(''); }}>Nouvelle demande</Button>
+                    <div className="mt-6 pt-6 border-t border-white/10">
+                      <Button variant="outline" className="text-white/70 border-white/20 hover:bg-white/10 w-full" onClick={() => { setFormStatus('idle'); setReference(''); setWhatsappUrl(''); }}>Nouvelle demande</Button>
                     </div>
                   </div>
                 ) : (
@@ -371,7 +369,7 @@ export default function Print() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-widest text-gray-500 font-semibold">Type de Support</label>
-                        <select value={formData.type_support} onChange={(e) => setFormData({ ...formData, type_support: e.target.value })} className="flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-blue-900">
+                        <select value={formData.type_support} onChange={(e) => setFormData({ ...formData, type_support: e.target.value })} className="appearance-none pr-10 bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-blue-900 bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg_xmlns=%22http://www.w3.org/2000/svg%22_fill=%22none%22_viewBox=%220_0_24_24%22_stroke=%22%239ca3af%22_stroke-width=%222%22%3E%3Cpath_stroke-linecap=%22round%22_stroke-linejoin=%22round%22_d=%22M19_9l-7_7-7-7%22/%3E%3C/svg%3E')]">
                           <option>Impression Papier (Offset/Numérique)</option>
                           <option>Grand Format (Bâche, Vinyle)</option>
                           <option>Signalétique Rigide (Alucobond, PVC)</option>
@@ -381,7 +379,7 @@ export default function Print() {
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-widest text-gray-500 font-semibold">Finition Spécifique</label>
-                        <select value={formData.finition} onChange={(e) => setFormData({ ...formData, finition: e.target.value })} className="flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-blue-900">
+                        <select value={formData.finition} onChange={(e) => setFormData({ ...formData, finition: e.target.value })} className="appearance-none pr-10 bg-[length:14px] bg-[right_0.9rem_center] bg-no-repeat flex h-10 w-full rounded-sm border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-blue-900 bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg_xmlns=%22http://www.w3.org/2000/svg%22_fill=%22none%22_viewBox=%220_0_24_24%22_stroke=%22%239ca3af%22_stroke-width=%222%22%3E%3Cpath_stroke-linecap=%22round%22_stroke-linejoin=%22round%22_d=%22M19_9l-7_7-7-7%22/%3E%3C/svg%3E')]">
                           <option>Standard</option>
                           <option>Vernis sélectif 3D / Dorure</option>
                           <option>Pelliculage Mat / Brillant</option>
@@ -413,8 +411,8 @@ export default function Print() {
                       />
                     </div>
                     
-                    <Button variant="luxury" size="lg" className="w-full bg-blue-950 text-white hover:bg-blue-800 transition-colors uppercase tracking-widest text-sm" disabled={formStatus === 'loading'}>
-                      {formStatus === 'loading' ? 'Calcul en cours...' : 'Envoyer la demande'}
+                    <Button variant="luxury" size="lg" className="w-full bg-blue-950 text-white hover:bg-blue-800 transition-colors uppercase tracking-widest text-sm disabled:opacity-60" disabled={formStatus === 'loading'}>
+                      {formStatus === 'loading' ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Transmission...</>) : 'Envoyer la demande'}
                     </Button>
                   </form>
                 )}

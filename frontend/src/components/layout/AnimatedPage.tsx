@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
-import { ReactNode } from 'react';
+import { motion, type Variants } from 'framer-motion';
+import type { ReactNode } from 'react';
 
-// Transition complexe : 
+// Transition complexe :
 // - La page sort vers la gauche (x: -100%)
 // - La nouvelle page arrive par le bas (y: 100% -> 0)
-const pageVariants = {
+const pageVariants: Variants = {
   initial: {
     opacity: 0,
   },
@@ -25,8 +25,8 @@ const pageVariants = {
   }
 };
 
-// Effet "Rideau" Noir et Or qui balaye l'écran
-const curtainVariants = {
+// Effet "Rideau" Or MACOF qui balaye l'écran
+const curtainVariants: Variants = {
   initial: { x: "100%", width: "100%" },
   animate: {
     x: "0%",
@@ -40,7 +40,7 @@ const curtainVariants = {
   }
 };
 
-const curtainBlueVariants = {
+const curtainBlueVariants: Variants = {
   initial: { x: "100%", width: "100%" },
   animate: {
     x: "0%",

@@ -5,16 +5,19 @@ import {
   Mail,
   Phone,
   Send,
-  CheckCircle,
-  AlertCircle,
   Eye,
   EyeOff,
   Globe,
   Settings as SettingsIcon,
   ShieldCheck,
   KeyRound,
+  ShoppingBag,
 } from 'lucide-react';
 import { AdminPage } from '@/components/ui/AdminPage';
+import { SectionCard } from '@/components/ui/SectionCard';
+import { Callout } from '@/components/ui/Callout';
+import { inputClass, labelClass, btnGhost, Field } from '@/components/ui/AdminInput';
+import { cn } from '@/lib/utils';
 import { useSettings } from '@/hooks/useSettings';
 import { api } from '@/lib/api';
 
@@ -252,20 +255,10 @@ export default function Settings() {
     <AdminPage loading={loading} className="space-y-8">
       {/* Notification */}
       {notification && (
-        <div
-          className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm ${
-            notification.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-              : 'bg-red-500/10 border-red-500/30 text-red-400'
-          }`}
-        >
-          {notification.type === 'success' ? (
-            <CheckCircle className="h-4 w-4 flex-shrink-0" />
-          ) : (
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-          )}
-          {notification.message}
-        </div>
+        <Callout
+          tone={notification.type === 'success' ? 'success' : 'danger'}
+          title={notification.message}
+        />
       )}
 
       {/* En-tête de page */}
@@ -305,195 +298,157 @@ export default function Settings() {
         {/* Colonne 1: Infos publiques */}
         <div className="space-y-6">
           {/* Contacts Publics */}
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-            <div className="px-6 py-4 bg-white/[0.03] border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <Globe className="h-4 w-4 text-[#cda434]" />
-                <h3 className="text-sm font-semibold text-slate-100 tracking-wide">Contacts Publics</h3>
-              </div>
-            </div>
+          <SectionCard icon={Globe} title="Contacts Publics">
             <div className="px-6 py-6 space-y-5">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Email public</label>
+              <Field label="Email public">
                 <input
                   type="email"
                   value={form.contact_email}
                   onChange={(e) => updateForm('contact_email', e.target.value)}
                   placeholder="info@macof-holding.com"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Téléphone public</label>
+              </Field>
+              <Field label="Téléphone public">
                 <input
                   type="text"
                   value={form.contact_phone}
                   onChange={(e) => updateForm('contact_phone', e.target.value)}
                   placeholder="+224 620 00 00 00"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Adresse complète</label>
+              </Field>
+              <Field label="Adresse complète">
                 <textarea
                   rows={2}
                   value={form.contact_address}
                   onChange={(e) => updateForm('contact_address', e.target.value)}
                   placeholder="Kipé, Commune de Ratoma, Conakry, Guinée"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all resize-none"
+                  className={cn(inputClass, 'resize-none')}
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Numéro WhatsApp (Bouton flottant)</label>
+              </Field>
+              <Field label="Numéro WhatsApp (Bouton flottant)">
                 <input
                   type="text"
                   value={form.whatsapp_number}
                   onChange={(e) => updateForm('whatsapp_number', e.target.value)}
                   placeholder="+224XXXXXXXX"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
             </div>
-          </div>
+          </SectionCard>
 
           {/* Réseaux Sociaux */}
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-            <div className="px-6 py-4 bg-white/[0.03] border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <Globe className="h-4 w-4 text-[#cda434]" />
-                <h3 className="text-sm font-semibold text-slate-100 tracking-wide">Réseaux Sociaux</h3>
-              </div>
-            </div>
+          <SectionCard icon={Globe} title="Réseaux Sociaux">
             <div className="px-6 py-6 space-y-5">
-              <div>
-                <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                  <Globe className="h-4 w-4" /> LinkedIn
-                </label>
+              <Field label="LinkedIn">
                 <input
                   type="url"
                   value={form.social_linkedin}
                   onChange={(e) => updateForm('social_linkedin', e.target.value)}
                   placeholder="https://linkedin.com/company/macof"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
-              <div>
-                <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                  <Globe className="h-4 w-4" /> Facebook
-                </label>
+              </Field>
+              <Field label="Facebook">
                 <input
                   type="url"
                   value={form.social_facebook}
                   onChange={(e) => updateForm('social_facebook', e.target.value)}
                   placeholder="https://facebook.com/macof"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
-              <div>
-                <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                  <Globe className="h-4 w-4" /> Instagram
-                </label>
+              </Field>
+              <Field label="Instagram">
                 <input
                   type="url"
                   value={form.social_instagram}
                   onChange={(e) => updateForm('social_instagram', e.target.value)}
                   placeholder="https://instagram.com/macof"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
-              <div>
-                <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                  <Globe className="h-4 w-4" /> Twitter (X)
-                </label>
+              </Field>
+              <Field label="Twitter (X)">
                 <input
                   type="url"
                   value={form.social_twitter}
                   onChange={(e) => updateForm('social_twitter', e.target.value)}
                   placeholder="https://twitter.com/macof"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
             </div>
-          </div>
+          </SectionCard>
         </div>
 
         {/* Colonne 2: Infos techniques */}
         <div className="space-y-6">
           {/* SMTP Configuration */}
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-            <div className="px-6 py-4 bg-white/[0.03] border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-[#cda434]" />
-                <h3 className="text-sm font-semibold text-slate-100 tracking-wide">Configuration SMTP (Envoi d'emails)</h3>
-              </div>
-            </div>
+          <SectionCard icon={Mail} title="Configuration SMTP (Envoi d'emails)">
             <div className="px-6 py-6 space-y-5">
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Hôte SMTP</label>
+              <Field label="Hôte SMTP">
                 <input
                   type="text"
                   value={form.smtp_host}
                   onChange={(e) => updateForm('smtp_host', e.target.value)}
                   placeholder="smtp.example.com"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Port SMTP</label>
+              <Field label="Port SMTP">
                 <input
                   type="number"
                   value={form.smtp_port}
                   onChange={(e) => updateForm('smtp_port', parseInt(e.target.value, 10) || 587)}
                   min={1}
                   max={65535}
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Email expéditeur (Identifiant)</label>
+              <Field label="Email expéditeur (Identifiant)">
                 <input
                   type="email"
                   value={form.smtp_email}
                   onChange={(e) => updateForm('smtp_email', e.target.value)}
                   placeholder="no-reply@macof-holding.com"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
 
               <div>
-                <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                      <input
-                        type="checkbox"
-                        checked={form.smtp_secure}
-                        onChange={(e) => updateForm('smtp_secure', e.target.checked)}
-                        className="h-4 w-4 rounded accent-[#cda434] cursor-pointer"
-                      />
+                <label className={cn(labelClass, 'flex items-center gap-2')}>
+                  <input
+                    type="checkbox"
+                    checked={form.smtp_secure}
+                    onChange={(e) => updateForm('smtp_secure', e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#cda434] cursor-pointer"
+                  />
                   Connexion sécurisée implicite TLS/SSL (port 465)
                 </label>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Email de notification (nouvelles demandes)</label>
+              <Field label="Email de notification (nouvelles demandes)">
                 <input
                   type="email"
                   value={form.notification_email}
                   onChange={(e) => updateForm('notification_email', e.target.value)}
                   placeholder="notifications@macof-holding.com"
-                  className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                  className={inputClass}
                 />
-              </div>
+              </Field>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Mot de passe SMTP</label>
+                <label className={labelClass}>Mot de passe SMTP</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={form.smtp_password}
                     onChange={(e) => updateForm('smtp_password', e.target.value)}
                     placeholder="Laisser vide pour ne pas modifier"
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 pr-11 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                    className={cn(inputClass, 'pr-11')}
                   />
                   <button
                     type="button"
@@ -510,24 +465,34 @@ export default function Settings() {
                 )}
               </div>
             </div>
-          </div>
+          </SectionCard>
 
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-            <div className="px-6 py-4 bg-white/[0.03] border-b border-white/[0.06]"><h3 className="text-sm font-semibold text-slate-100 tracking-wide">Commandes SEBA</h3></div>
+          <SectionCard icon={ShoppingBag} title="Commandes SEBA">
             <div className="px-6 py-6 space-y-5">
-              <div><label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Frais de livraison (GNF)</label><input type="number" min="0" value={form.restauration_frais_livraison_gnf} onChange={(e) => updateForm('restauration_frais_livraison_gnf', parseInt(e.target.value, 10) || 0)} className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all" /></div>
-              <div><label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Acompte en ligne (%)</label><input type="number" min="1" max="100" value={form.restauration_acompte_pourcent} onChange={(e) => updateForm('restauration_acompte_pourcent', parseInt(e.target.value, 10) || 30)} className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all" /></div>
+              <Field label="Frais de livraison (GNF)">
+                <input
+                  type="number"
+                  min="0"
+                  value={form.restauration_frais_livraison_gnf}
+                  onChange={(e) => updateForm('restauration_frais_livraison_gnf', parseInt(e.target.value, 10) || 0)}
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="Acompte en ligne (%)">
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={form.restauration_acompte_pourcent}
+                  onChange={(e) => updateForm('restauration_acompte_pourcent', parseInt(e.target.value, 10) || 30)}
+                  className={inputClass}
+                />
+              </Field>
             </div>
-          </div>
+          </SectionCard>
 
           {/* Test Section */}
-          <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-            <div className="px-6 py-4 bg-white/[0.03] border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <Send className="h-4 w-4 text-[#cda434]" />
-                <h3 className="text-sm font-semibold text-slate-100 tracking-wide">Tests système</h3>
-              </div>
-            </div>
+          <SectionCard icon={Send} title="Tests système">
             <div className="px-6 py-6 space-y-5">
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
@@ -560,17 +525,15 @@ export default function Settings() {
                 </button>
               </div>
             </div>
-          </div>
+          </SectionCard>
         </div>
 
         {/* Sécurité du compte — changement de mot de passe */}
-        <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-          <div className="px-6 py-4 bg-white/[0.03] border-b border-white/[0.06] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#cda434]" />
-              <h3 className="text-sm font-semibold text-slate-100 tracking-wide">Sécurité du compte</h3>
-            </div>
-            {!showPwdFields && (
+        <SectionCard
+          icon={ShieldCheck}
+          title="Sécurité du compte"
+          action={
+            !showPwdFields && (
               <button
                 type="button"
                 onClick={() => setShowPwdFields(true)}
@@ -579,41 +542,39 @@ export default function Settings() {
                 <KeyRound className="h-4 w-4" />
                 Changer mon mot de passe
               </button>
-            )}
-          </div>
+            )
+          }
+        >
           {showPwdFields && (
             <div className="px-6 py-6 space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Mot de passe actuel *</label>
+                <Field label="Mot de passe actuel" required>
                   <input
                     type="password"
                     value={pwd.current}
                     onChange={(e) => setPwd({ ...pwd, current: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                    className={inputClass}
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Nouveau mot de passe *</label>
+                </Field>
+                <Field label="Nouveau mot de passe" required>
                   <input
                     type="password"
                     value={pwd.next}
                     onChange={(e) => setPwd({ ...pwd, next: e.target.value })}
                     placeholder="Min. 8 caractères"
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                    className={inputClass}
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Confirmer *</label>
+                </Field>
+                <Field label="Confirmer" required>
                   <input
                     type="password"
                     value={pwd.confirm}
                     onChange={(e) => setPwd({ ...pwd, confirm: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-all"
+                    className={inputClass}
                   />
-                </div>
+                </Field>
               </div>
               <div className="flex justify-end gap-3">
                 <button
@@ -622,7 +583,7 @@ export default function Settings() {
                     setShowPwdFields(false);
                     setPwd({ current: '', next: '', confirm: '' });
                   }}
-                  className="px-5 py-2.5 text-sm text-slate-400 hover:text-slate-200 hover:bg-white/5 rounded-xl transition-colors"
+                  className={btnGhost}
                 >
                   Annuler
                 </button>
@@ -638,7 +599,7 @@ export default function Settings() {
               </div>
             </div>
           )}
-        </div>
+        </SectionCard>
       </div>
     </AdminPage>
   );

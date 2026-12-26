@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, ZoomIn } from 'lucide-react';
+import { X, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '@/lib/api';
@@ -48,10 +48,30 @@ export default function Galerie() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedImage]);
 
+  // Verrouille le scroll de la page tant que la lightbox est ouverte
+  useEffect(() => {
+    if (!selectedImage) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selectedImage]);
+
+  // Navigation clavier / flèches dans la lightbox (index ±1 avec retour circulaire)
+  const navigateLightbox = (direction: 1 | -1) => {
+    if (!selectedImage || filteredImages.length === 0) return;
+    const currentIndex = filteredImages.findIndex(
+      (img: any) => (img.id && selectedImage.id ? img.id === selectedImage.id : img === selectedImage)
+    );
+    const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+    const nextIndex = (safeIndex + direction + filteredImages.length) % filteredImages.length;
+    setSelectedImage(filteredImages[nextIndex]);
+  };
+
   return (
     <>
-      <div className="bg-[#050505] min-h-screen pt-32 pb-24">
-        <div className="max-w-[100rem] mx-auto px-6 lg:px-12">
+      <div className="bg-night min-h-screen pt-28 md:pt-32 pb-24">
+        <div className="container-x">
           
           <div className="mb-20 text-center">
             <h1 className="text-5xl md:text-7xl font-serif text-white font-light mb-6 tracking-tight">
@@ -64,9 +84,6 @@ export default function Galerie() {
               <Link to="/restauration#menu-commande" className="inline-flex px-6 py-3 bg-white text-black text-xs uppercase tracking-[0.2em] hover:bg-red-200 transition-colors">
                 Découvrir le menu SEBA
               </Link>
-              <Link to="/restauration" className="inline-flex px-6 py-3 border border-white/20 bg-white/5 text-white text-xs uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors">
-                Voir la page Restauration
-              </Link>
             </div>
           </div>
 
@@ -77,7 +94,7 @@ export default function Galerie() {
                 onClick={() => setActiveFilter(f)}
                 className={`px-5 py-2.5 text-xs font-sans tracking-[0.2em] uppercase transition-all duration-500 rounded-full border ${
                   activeFilter === f
-                    ? 'border-white bg-white text-black'
+                    ? 'bg-[#cda434] text-[#1a1405] border-transparent'
                     : 'border-white/10 text-white/70 hover:border-white/40 hover:text-white bg-white/[0.02]'
                 }`}
               >
@@ -107,7 +124,7 @@ export default function Galerie() {
                     <img
                       src={resolveImageUrl(img.image_path)}
                       alt={img.titre} 
-                      className="w-full h-auto object-cover filter grayscale-[30%] group-hover:grayscale-0 transform group-hover:scale-110 transition-all duration-1000 ease-[cubic-bezier(0.25,1,0.5,1)]"
+                      className="img-tone w-full h-auto object-cover"
                       loading="lazy"
                     />
                   </div>
@@ -132,12 +149,17 @@ export default function Galerie() {
       {/* Lightbox / Modal (Framer Motion) */}
       <AnimatePresence>
         {selectedImage && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 md:p-12"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') navigateLightbox(-1);
+              if (e.key === 'ArrowRight') navigateLightbox(1);
+            }}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 backdrop-blur-xl p-4 md:p-12"
             onClick={(e) => { if (e.target === e.currentTarget) { setSelectedImage(null); document.body.style.overflow = ''; } }}
           >
             <button
@@ -146,6 +168,21 @@ export default function Galerie() {
               aria-label="Fermer"
             >
               <X size={32} strokeWidth={1} />
+            </button>
+
+            <button
+              className="absolute left-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/10 hover:bg-white/20 text-white grid place-items-center transition z-50"
+              onClick={() => navigateLightbox(-1)}
+              aria-label="Image précédente"
+            >
+              <ChevronLeft size={24} />
+            </button>
+            <button
+              className="absolute right-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/10 hover:bg-white/20 text-white grid place-items-center transition z-50"
+              onClick={() => navigateLightbox(1)}
+              aria-label="Image suivante"
+            >
+              <ChevronRight size={24} />
             </button>
             
             <motion.div 

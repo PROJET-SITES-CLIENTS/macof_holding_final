@@ -27,9 +27,16 @@ export function Footer() {
     twitter: socialHref(settings.social_twitter),
   };
 
+  // Seuls les réseaux réellement configurés sont affichés
+  const configuredSocials = [
+    { label: "LinkedIn", url: socialLinks.linkedin, icon: <FaLinkedinIn size={18} /> },
+    { label: "Facebook", url: socialLinks.facebook, icon: <FaFacebookF size={18} /> },
+    { label: "Instagram", url: socialLinks.instagram, icon: <FaInstagram size={18} /> },
+    { label: "Twitter (X)", url: socialLinks.twitter, icon: <FaTwitter size={18} /> },
+  ].filter((social): social is typeof social & { url: string } => Boolean(social.url));
+
   return (
-    <footer className="bg-[#050b14] border-t border-white/10 relative overflow-hidden">
-      {/* Background Image */}
+    <footer className="bg-night border-t border-white/10 relative overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0 pointer-events-none bg-[url('https://media.istockphoto.com/id/1127533037/photo/attractive-smiling-people-are-in-the-street-festival.jpg?s=612x612&w=0&k=20&c=qw0cf3q7lR0uSEfLTMa1_L-aAQ8H4YGko-O5ESm-8Jg=')] bg-cover bg-center mix-blend-overlay opacity-10" />
 
@@ -38,7 +45,7 @@ export function Footer() {
       <div className="absolute bottom-0 right-0 w-1/3 h-full bg-[#0A4287]/5 blur-[120px] pointer-events-none" />
 
       {/* Main Footer Content */}
-      <div className="relative z-10 max-w-[100rem] mx-auto px-6 lg:px-12 pt-20 pb-12">
+      <div className="container-x relative z-10 pt-20 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
           {/* Column 1: Brand */}
           <div className="lg:col-span-1">
@@ -86,45 +93,33 @@ export function Footer() {
                 </div>
               )}
 
-              <div className="mt-6 pt-4 border-t border-white/10">
-                <p className="text-xs uppercase tracking-[0.2em] text-white/50 mb-3">Réseaux sociaux</p>
-                <div className="flex flex-wrap gap-3">
-                  {[
-                    { label: "LinkedIn", url: socialLinks.linkedin, icon: <FaLinkedinIn size={18} /> },
-                    { label: "Facebook", url: socialLinks.facebook, icon: <FaFacebookF size={18} /> },
-                    { label: "Instagram", url: socialLinks.instagram, icon: <FaInstagram size={18} /> },
-                    { label: "Twitter (X)", url: socialLinks.twitter, icon: <FaTwitter size={18} /> },
-                  ].map((social) => social.url ? (
-                    <a
-                      key={social.label}
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.label}
-                      title={social.label}
-                      className="inline-flex items-center gap-2 px-3 h-10 text-white/75 border border-white/15 hover:text-white hover:border-[#0A4287] transition-colors"
-                    >
-                      {social.icon}
-                      <span className="text-xs">{social.label}</span>
-                    </a>
-                  ) : (
-                    <span
-                      key={social.label}
-                      title={`Lien ${social.label} non configuré`}
-                      className="inline-flex items-center gap-2 px-3 h-10 text-white/30 border border-white/10 cursor-not-allowed"
-                    >
-                      {social.icon}
-                      <span className="text-xs">{social.label}</span>
-                    </span>
-                  ))}
+              {configuredSocials.length > 0 && (
+                <div className="mt-6 pt-4 border-t border-white/10">
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/50 mb-3">Réseaux sociaux</p>
+                  <div className="flex flex-wrap gap-3">
+                    {configuredSocials.map((social) => (
+                      <a
+                        key={social.label}
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={social.label}
+                        title={social.label}
+                        className="inline-flex items-center gap-2 px-3 h-11 text-white/75 border border-white/15 hover:text-white hover:border-[#0A4287] hover:bg-white/5 transition-colors"
+                      >
+                        {social.icon}
+                        <span className="text-xs">{social.label}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
           {/* Column 2: Nos Filiales */}
           <div>
-            <h4 className="text-xs font-sans tracking-[0.3em] text-[#b8142b] uppercase mb-8">
+            <h4 className="text-xs font-sans tracking-[0.3em] text-[#e0b83d] uppercase mb-8">
               Nos Filiales
             </h4>
             <ul className="space-y-3">
@@ -187,7 +182,7 @@ export function Footer() {
 
           {/* Column 3: Navigation */}
           <div>
-            <h4 className="text-xs font-sans tracking-[0.3em] text-[#b8142b] uppercase mb-8">
+            <h4 className="text-xs font-sans tracking-[0.3em] text-[#e0b83d] uppercase mb-8">
               Navigation
             </h4>
             <ul className="space-y-3">
@@ -259,7 +254,7 @@ export function Footer() {
 
           {/* Column 4: Newsletter / CTA */}
           <div>
-            <h4 className="text-xs font-sans tracking-[0.3em] text-[#b8142b] uppercase mb-8">
+            <h4 className="text-xs font-sans tracking-[0.3em] text-[#e0b83d] uppercase mb-8">
               Restons en Contact
             </h4>
             <p className="text-white/60 font-light text-sm leading-relaxed mb-6">
@@ -286,7 +281,7 @@ export function Footer() {
               </svg>
             </Link>
             <div className="mt-8">
-              <p className="text-white/40 text-xs font-light">
+              <p className="text-white/55 text-xs font-light">
                 Lun - Ven : 08h00 - 18h00
                 <br />
                 Sam : 09h00 - 13h00
@@ -297,7 +292,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-white/40 text-xs font-light tracking-wider">
+          <p className="text-white/55 text-xs font-light tracking-wider">
             © {new Date().getFullYear()} MACOF Holding — L'art de façonner
             l'avenir. Tous droits réservés.
           </p>

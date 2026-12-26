@@ -54,7 +54,7 @@ export function CheckoutForm({ onSubmit, submitting, message }: CheckoutFormProp
   return (
     <form 
       onSubmit={handleSubmit} 
-      className="bg-[#121212] border border-white/10 p-6 md:p-8 rounded-xl shadow-2xl text-white space-y-6"
+      className="bg-night-surface border border-white/10 p-6 md:p-8 rounded-xl shadow-2xl text-white space-y-6"
     >
       <div>
         <h2 className="text-2xl font-serif text-white tracking-wide">
@@ -68,64 +68,64 @@ export function CheckoutForm({ onSubmit, submitting, message }: CheckoutFormProp
       {/* Champs d'informations personnelles */}
       <div className="space-y-4">
         <div className="relative">
-          <User className="absolute left-3.5 top-3.5 text-white/40" size={18} />
+          <User className="absolute left-3.5 top-3.5 text-white/55" size={18} />
           <input
             required
             type="text"
             placeholder="Nom et prénom *"
             value={customer.nom_client}
             onChange={(e) => update("nom_client", e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
+            className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="relative">
-            <Phone className="absolute left-3.5 top-3.5 text-white/40" size={18} />
+            <Phone className="absolute left-3.5 top-3.5 text-white/55" size={18} />
             <input
               required
               type="tel"
               placeholder="Numéro de Téléphone *"
               value={customer.telephone}
               onChange={(e) => update("telephone", e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
+              className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
             />
           </div>
 
           <div className="relative">
-            <Mail className="absolute left-3.5 top-3.5 text-white/40" size={18} />
+            <Mail className="absolute left-3.5 top-3.5 text-white/55" size={18} />
             <input
               type="email"
               placeholder="Email (facultatif)"
               value={customer.email}
               onChange={(e) => update("email", e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
+              className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
             />
           </div>
         </div>
 
         <div className="relative">
-          <MapPin className="absolute left-3.5 top-3.5 text-white/40" size={18} />
+          <MapPin className="absolute left-3.5 top-3.5 text-white/55" size={18} />
           <input
             required
             type="text"
             placeholder="Adresse exacte de livraison *"
             value={customer.adresse_livraison}
             onChange={(e) => update("adresse_livraison", e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
+            className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="relative">
-            <Building2 className="absolute left-3.5 top-3.5 text-white/40" size={18} />
+            <Building2 className="absolute left-3.5 top-3.5 text-white/55" size={18} />
             <input
               required
               type="text"
               placeholder="Quartier *"
               value={customer.quartier}
               onChange={(e) => update("quartier", e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
+              className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
             />
           </div>
 
@@ -135,7 +135,7 @@ export function CheckoutForm({ onSubmit, submitting, message }: CheckoutFormProp
             placeholder="Ville *"
             value={customer.ville}
             onChange={(e) => update("ville", e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-lg py-3 px-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
+            className="w-full bg-white/5 border border-white/10 rounded-lg py-3 px-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition"
           />
         </div>
       </div>
@@ -168,7 +168,7 @@ export function CheckoutForm({ onSubmit, submitting, message }: CheckoutFormProp
               </div>
               <div className="flex-1">
                 <p className="text-sm font-medium">Paiement à la livraison</p>
-                <p className="text-xs text-white/40 mt-0.5">Espèces ou Orange Money à la réception</p>
+                <p className="text-xs text-white/55 mt-0.5">Espèces ou Orange Money à la réception</p>
               </div>
               {customer.mode_paiement === "livraison" && (
                 <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center">
@@ -200,7 +200,7 @@ export function CheckoutForm({ onSubmit, submitting, message }: CheckoutFormProp
               </div>
               <div className="flex-1">
                 <p className="text-sm font-medium">Paiement en ligne</p>
-                <p className="text-xs text-white/40 mt-0.5">Via Orange Money, Mobile Money, bank transfer, etc.</p>
+                <p className="text-xs text-white/55 mt-0.5">Via Orange Money, Mobile Money, bank transfer, etc.</p>
               </div>
               {customer.mode_paiement === "djomy" && (
                 <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center">
@@ -214,13 +214,13 @@ export function CheckoutForm({ onSubmit, submitting, message }: CheckoutFormProp
 
       {/* Note complémentaire */}
       <div className="relative">
-        <MessageSquare className="absolute left-3.5 top-3.5 text-white/40" size={18} />
+        <MessageSquare className="absolute left-3.5 top-3.5 text-white/55" size={18} />
         <textarea
           rows={3}
           placeholder="Notes de livraison (ex: préciser un point de repère, allergie...)"
           value={customer.notes}
           onChange={(e) => update("notes", e.target.value)}
-          className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition resize-none"
+          className="w-full bg-white/5 border border-white/10 rounded-lg py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-red-400/60 focus:ring-1 focus:ring-red-400/60 transition resize-none"
         />
       </div>
 

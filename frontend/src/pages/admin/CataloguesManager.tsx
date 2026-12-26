@@ -3,16 +3,22 @@ import {
   Search,
   Plus,
   Trash2,
-  X,
   Upload,
   RefreshCw,
   Download,
   FileText,
   Pencil,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { api } from '../../lib/api';
 import { AdminPage } from '../../components/ui/AdminPage';
-import { ConfirmModal } from '../../components/ui/ConfirmModal';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Pagination } from '../../components/ui/Pagination';
+import { Pill } from '../../components/ui/Pill';
+import { inputClass, btnGhost, Field } from '../../components/ui/AdminInput';
+import { cn } from '../../lib/utils';
 import { getImageUrl } from '../../lib/utils';
 
 interface Catalogue {
@@ -48,11 +54,21 @@ const documentTypeLabels: Record<string, string> = {
   autre: 'Autre',
 };
 
+// Style unique des boutons d'action (icône seule) des tableaux
+const iconBtnClass =
+  'rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-[#e0b83d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cda434]/40';
+const iconBtnDangerClass =
+  'rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40';
+
+// Pagination client du tableau
+const PAGE_SIZE = 10;
+
 export default function CataloguesManager() {
   const [catalogues, setCatalogues] = useState<Catalogue[]>([]);
   const [filiales, setFiliales] = useState<FilialeOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -106,6 +122,15 @@ export default function CataloguesManager() {
     );
   });
 
+  // Réinitialise la page à chaque changement de recherche
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCatalogues.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedCatalogues = filteredCatalogues.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) setFormFile(file);
@@ -135,6 +160,12 @@ export default function CataloguesManager() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  // Empêche la fermeture accidentelle (Escape / croix) pendant un upload en cours
+  const requestCloseModal = () => {
+    if (uploading) return;
+    closeModal();
+  };
+
   const handleSubmit = async () => {
     if (!formTitre) return;
     if (!editingId && !formFile) return;
@@ -157,7 +188,7 @@ export default function CataloguesManager() {
       fetchData();
     } catch (err: any) {
       console.error('Erreur enregistrement catalogue:', err);
-      alert(err?.response?.data?.message || "Erreur lors de l'enregistrement du document.");
+      toast.error(err?.response?.data?.message || "Erreur lors de l'enregistrement du document.");
     } finally {
       setUploading(false);
     }
@@ -175,7 +206,7 @@ export default function CataloguesManager() {
       fetchData();
     } catch (err: any) {
       console.error('Erreur suppression:', err);
-      alert(err?.response?.data?.message || 'Erreur lors de la suppression.');
+      toast.error(err?.response?.data?.message || 'Erreur lors de la suppression.');
     }
   };
 
@@ -217,37 +248,35 @@ export default function CataloguesManager() {
             placeholder="Rechercher par titre, filiale, type…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-900/60 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
+            className={cn(inputClass, 'pl-10')}
           />
         </div>
 
         {/* Table */}
         <div className="bg-slate-900/60 border border-white/[0.06] rounded-2xl overflow-hidden backdrop-blur">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto scroll-thin">
             <table className="w-full text-left text-sm">
-              <thead className="bg-white/[0.03]">
+              <thead className="bg-white/[0.03] text-[11px] font-medium uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-5 py-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">Titre</th>
-                  <th className="px-5 py-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">Filiale</th>
-                  <th className="px-5 py-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">Type</th>
-                  <th className="px-5 py-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">Format</th>
-                  <th className="px-5 py-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">Taille</th>
-                  <th className="px-5 py-4 text-[11px] font-medium uppercase tracking-wider text-slate-500 text-right">Actions</th>
+                  <th className="px-6 py-3.5">Titre</th>
+                  <th className="px-6 py-3.5">Filiale</th>
+                  <th className="px-6 py-3.5">Type</th>
+                  <th className="px-6 py-3.5">Format</th>
+                  <th className="px-6 py-3.5">Taille</th>
+                  <th className="px-6 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredCatalogues.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-white/[0.02] border-b border-white/[0.04] transition-colors">
-                    <td className="px-5 py-4 text-slate-100 font-medium">{cat.titre}</td>
-                    <td className="px-5 py-4 text-slate-400">{cat.filiale_nom || cat.filiale || '—'}</td>
-                    <td className="px-5 py-4">
-                      <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-[#cda434]/10 text-[#e0b83d] border border-[#cda434]/20">
-                        {documentTypeLabels[cat.type_document] || cat.type_document}
-                      </span>
+                {pagedCatalogues.map((cat) => (
+                  <tr key={cat.id} className="hover:bg-white/[0.02] border-b border-white/[0.04] transition-colors duration-150">
+                    <td className="px-6 py-4 text-slate-100 font-medium">{cat.titre}</td>
+                    <td className="px-6 py-4 text-slate-400">{cat.filiale_nom || cat.filiale || '—'}</td>
+                    <td className="px-6 py-4">
+                      <Pill tone="gold" dot={false} label={documentTypeLabels[cat.type_document] || cat.type_document} />
                     </td>
-                    <td className="px-5 py-4 text-slate-400 uppercase text-xs">{cat.format || '—'}</td>
-                    <td className="px-5 py-4 text-slate-400">{formatFileSize(cat.taille_ko)}</td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-6 py-4 text-slate-400 uppercase text-xs">{cat.format || '—'}</td>
+                    <td className="px-6 py-4 text-slate-400">{formatFileSize(cat.taille_ko)}</td>
+                    <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-1">
                         {cat.file_path && (
                           <a
@@ -255,7 +284,7 @@ export default function CataloguesManager() {
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Télécharger le document"
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-[#e0b83d] hover:bg-white/10 rounded-lg p-2 transition-colors"
+                            className={cn(iconBtnClass, 'inline-flex items-center gap-1.5 text-xs font-medium')}
                           >
                             <Download className="h-4 w-4" />
                             <span className="hidden md:inline">Télécharger</span>
@@ -263,14 +292,14 @@ export default function CataloguesManager() {
                         )}
                         <button
                           onClick={() => openEditModal(cat)}
-                          className="text-slate-400 hover:text-[#e0b83d] hover:bg-white/10 rounded-lg p-2 transition-colors"
+                          className={iconBtnClass}
                           title="Modifier"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(cat.id)}
-                          className="text-red-400/80 hover:text-red-400 hover:bg-red-500/10 rounded-lg p-2 transition-colors"
+                          className={iconBtnDangerClass}
                           title="Supprimer"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -281,132 +310,116 @@ export default function CataloguesManager() {
                 ))}
                 {filteredCatalogues.length === 0 && (
                   <tr className="border-b border-white/[0.04]">
-                    <td colSpan={6} className="px-5 py-16">
-                      <div className="flex flex-col items-center text-center">
-                        <div className="h-14 w-14 rounded-full bg-white/[0.04] flex items-center justify-center mb-4">
-                          <FileText className="h-6 w-6 text-slate-500" />
-                        </div>
-                        <p className="text-sm font-medium text-slate-300">Aucun catalogue trouvé</p>
-                        <p className="text-sm text-slate-500 mt-1">Modifiez votre recherche ou ajoutez un nouveau document.</p>
-                      </div>
+                    <td colSpan={6} className="px-6 py-16">
+                      <EmptyState
+                        icon={FileText}
+                        title="Aucun catalogue trouvé"
+                        hint="Modifiez votre recherche ou ajoutez un nouveau document."
+                      />
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+          {totalPages > 1 && (
+            <Pagination page={safePage} totalPages={totalPages} onChange={setPage} />
+          )}
         </div>
 
         {/* Modal Ajout/Modification */}
-        {modalOpen && (
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={closeModal}
-          >
-            <div
-              className="bg-[#0e1626] border border-white/[0.08] rounded-2xl shadow-2xl w-full max-w-lg"
-              onClick={(e) => e.stopPropagation()}
+        <Modal
+          open={modalOpen}
+          onClose={requestCloseModal}
+          title={editingId ? 'Modifier le catalogue' : 'Ajouter un catalogue'}
+          icon={FileText}
+          size="md"
+          footer={
+            <>
+              <button type="button" onClick={requestCloseModal} className={btnGhost}>
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!formTitre || (!editingId && !formFile) || uploading}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-sm transition-all duration-300 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+              >
+                {uploading ? (
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+                {uploading ? 'Envoi…' : 'Enregistrer'}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-5">
+            <Field label="Titre" required>
+              <input
+                type="text"
+                value={formTitre}
+                onChange={(e) => setFormTitre(e.target.value)}
+                className={inputClass}
+                required
+              />
+            </Field>
+
+            <Field label="Filiale">
+              <select
+                value={formFilialeId}
+                onChange={(e) => setFormFilialeId(e.target.value)}
+                className={cn(inputClass, 'cursor-pointer')}
+              >
+                <option value="">— Aucune filiale —</option>
+                {filiales.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.nom}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field label="Type de document">
+              <select
+                value={formType}
+                onChange={(e) => setFormType(e.target.value)}
+                className={cn(inputClass, 'cursor-pointer')}
+              >
+                {documentTypes.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field
+              label={`Fichier (PDF, DOC, DOCX) ${editingId ? '(facultatif pour modification)' : ''}`}
+              required={!editingId}
             >
-              <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
-                <h3 className="text-lg font-semibold text-slate-100 flex items-center gap-2.5">
-                  <FileText className="h-5 w-5 text-[#cda434]" />
-                  {editingId ? 'Modifier le catalogue' : 'Ajouter un catalogue'}
-                </h3>
-                <button onClick={closeModal} className="text-slate-400 hover:text-white hover:bg-white/10 rounded-lg p-2 transition-colors">
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="px-6 py-6 space-y-5">
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Titre *</label>
-                  <input
-                    type="text"
-                    value={formTitre}
-                    onChange={(e) => setFormTitre(e.target.value)}
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Filiale</label>
-                  <select
-                    value={formFilialeId}
-                    onChange={(e) => setFormFilialeId(e.target.value)}
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors cursor-pointer"
-                  >
-                    <option value="">— Aucune filiale —</option>
-                    {filiales.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.nom}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">Type de document</label>
-                  <select
-                    value={formType}
-                    onChange={(e) => setFormType(e.target.value)}
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-[#cda434]/50 focus:ring-2 focus:ring-[#cda434]/20 transition-colors cursor-pointer"
-                  >
-                    {documentTypes.map((t) => (
-                      <option key={t.value} value={t.value}>
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-2">
-                    Fichier (PDF, DOC, DOCX) {editingId ? '(facultatif pour modification)' : '*'}
-                  </label>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf,.doc,.docx"
-                    onChange={handleFileChange}
-                    className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] transition-colors cursor-pointer"
-                  />
-                  {formFile && (
-                    <p className="mt-2 text-xs text-slate-400">Fichier sélectionné : {formFile.name}</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 px-6 py-4 border-t border-white/[0.06]">
-                <button
-                  onClick={closeModal}
-                  className="bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-xl px-5 py-2.5 text-sm text-slate-300 transition-colors"
-                >
-                  Annuler
-                </button>
-                <button
-                  onClick={handleSubmit}
-                  disabled={!formTitre || (!editingId && !formFile) || uploading}
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-[#cda434] to-[#e0b83d] text-slate-900 font-semibold rounded-xl px-5 py-2.5 text-sm transition-all duration-300 hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
-                >
-                  {uploading ? (
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Upload className="h-4 w-4" />
-                  )}
-                  {uploading ? 'Envoi…' : 'Enregistrer'}
-                </button>
-              </div>
-            </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleFileChange}
+                className="w-full bg-slate-900/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#cda434] file:text-slate-900 hover:file:bg-[#e0b83d] transition-colors cursor-pointer"
+              />
+              {formFile && (
+                <p className="mt-2 text-xs text-slate-400">Fichier sélectionné : {formFile.name}</p>
+              )}
+            </Field>
           </div>
-        )}
+        </Modal>
 
         {/* Confirmation de suppression */}
-        <ConfirmModal
+        <ConfirmDialog
           isOpen={itemToDelete !== null}
           title="Supprimer le document"
           message="Êtes-vous sûr de vouloir supprimer ce document ? Cette action est irréversible."
           confirmText="Supprimer"
+          isDangerous
           onConfirm={confirmDelete}
           onCancel={() => setItemToDelete(null)}
         />

@@ -23,7 +23,7 @@ const fallbackContent: Record<string, string> = {
   stat_2_value: '1er',
   stat_2_label: 'Traiteur B2B',
   contact_email: 'restauration@macofholding.com',
-  contact_phone: '+224 621 00 00 00',
+  contact_phone: '+224 625 74 46 26',
 };
 
 const fallbackServices = [
@@ -45,18 +45,6 @@ export default function Restauration() {
       if (pagesRes?.data?.success) setContent(mergeContent(fallbackContent, pagesRes.data.data));
       else setContent(fallbackContent);
     });
-  }, []);
-
-  // Polling every 30s
-  useEffect(() => {
-    const poll = setInterval(() => {
-      Promise.all([
-        api.get(`/pages/${SLUG}`).catch(() => null),
-      ]).then(([pagesRes]) => {
-        if (pagesRes?.data?.success) setContent(mergeContent(fallbackContent, pagesRes.data.data));
-      });
-    }, 30000);
-    return () => clearInterval(poll);
   }, []);
 
   useEffect(() => {
@@ -100,7 +88,7 @@ export default function Restauration() {
   return (
     <div ref={containerRef} className="bg-background">
         {/* Header Filiale */}
-        <section className="header-section relative h-screen flex items-center justify-center overflow-hidden">
+        <section className="header-section relative min-h-[85vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-blue-900/40 to-background z-10" />
             <img
@@ -111,8 +99,8 @@ export default function Restauration() {
             />
           </div>
           <div className="relative z-20 text-center px-4 max-w-5xl mt-20">
-            <p className="text-white text-xs uppercase tracking-[0.4em] font-sans mb-6 reveal-up">{content?.hero_subtitle || fallbackContent.hero_subtitle}</p>
-            <h1 className="text-7xl md:text-9xl font-serif text-white mb-8 font-light leading-none reveal-up">
+            <p className="eyebrow text-white mb-6 reveal-up">{content?.hero_subtitle || fallbackContent.hero_subtitle}</p>
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl break-words font-serif text-white mb-8 font-light reveal-up">
               {content?.hero_title || fallbackContent.hero_title}
             </h1>
             <p className="text-xl md:text-2xl text-white/90 font-light font-sans max-w-3xl mx-auto leading-relaxed reveal-up">
@@ -141,7 +129,7 @@ export default function Restauration() {
                   <img 
                     src={getImageUrl("https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=1000&auto=format&fit=crop")}
                     alt="Plat gastronomique" 
-                    className="w-full h-full object-cover filter grayscale-[10%]"
+                    className="img-tone w-full h-full object-cover"
                     onError={(e) => { e.currentTarget.src = DEFAULT_FALLBACK_IMAGE; }}
                   />
                 </div>
@@ -153,7 +141,7 @@ export default function Restauration() {
               </div>
 
               <div className="order-1 lg:order-2 reveal-up">
-                <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-6">{content?.vision_title || fallbackContent.vision_title}</h2>
+                <h2 className="eyebrow text-red-200 mb-6">{content?.vision_title || fallbackContent.vision_title}</h2>
                 <h3 className="text-4xl md:text-5xl font-serif text-white mb-8 leading-tight">Éveiller <br/><span className="italic text-blue-200">les Sens.</span></h3>
                 <div className="space-y-6 text-white font-light leading-relaxed font-sans text-lg">
                   <p>
@@ -183,8 +171,8 @@ export default function Restauration() {
         <section className="py-32 bg-background border-t border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-12">
             <div className="text-center mb-20 reveal-up">
-              <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-4">Notre Signature</h2>
-              <h3 className="text-4xl font-serif text-white">L'Engagement Qualité MACOF</h3>
+              <h2 className="eyebrow text-red-200 mb-4">Notre Signature</h2>
+              <h3 className="text-4xl md:text-5xl font-serif text-white">L'Engagement Qualité MACOF</h3>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
@@ -206,7 +194,7 @@ export default function Restauration() {
         {/* Nos Domaines d'Intervention */}
         <section className="py-32 bg-secondary border-b border-white/5">
           <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center reveal-up">
-             <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-6">Expertise Culinaire</h2>
+             <h2 className="eyebrow text-red-200 mb-6">Expertise Culinaire</h2>
              <h3 className="text-4xl md:text-5xl font-serif text-white mb-20">Nos Solutions</h3>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                {services.map((serv, i) => (
@@ -222,7 +210,7 @@ export default function Restauration() {
         {/* Galerie */}
         <section className="py-32 bg-card border-t border-white/5">
           <div className="max-w-[100rem] mx-auto px-6 lg:px-12 text-center reveal-up">
-            <h2 className="text-sm font-sans tracking-[0.3em] text-red-200 uppercase mb-6">Aperçu</h2>
+            <h2 className="eyebrow text-red-200 mb-6">Aperçu</h2>
             <h3 className="text-4xl md:text-5xl font-serif text-white mb-16">Galerie Réalisations</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {(realisations.length > 0 ? realisations.slice(0, 6) : [
